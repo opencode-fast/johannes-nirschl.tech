@@ -133,15 +133,9 @@
     .top-bar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 0.75rem;
       flex-wrap: wrap;
-    }
-
-    .artist-meta {
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: var(--ink-secondary);
     }
 
     .mode-switch {
@@ -602,7 +596,6 @@
   <main>
     <article class="card" id="player-card">
       <div class="top-bar">
-        <span class="artist-meta">Fabi · 1:10</span>
         <div class="mode-switch" role="group" aria-label="Wiedergabemodus">
           <button type="button" class="mode-btn" id="mode-audio" aria-pressed="true">Audio</button>
           <button type="button" class="mode-btn" id="mode-video" aria-pressed="false">Video</button>
