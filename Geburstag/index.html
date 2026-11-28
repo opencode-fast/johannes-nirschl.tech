@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f5f3">
+  <meta name="theme-color" content="#ffffff">
   <title>Zum Geburtstag viel Glück – Fabi</title>
   <style>
     :root {
       color-scheme: light;
-      --bg-page: #f5f5f3;
+      --bg-page: #ffffff;
       --bg-card: #ffffff;
+      --bg-surface: #f5f5f3;
       --bg-subtle: #efefec;
       --border-hairline: #e4e4e0;
       --border-control: #8c8c86;
@@ -19,7 +20,6 @@
       --track-unfilled: #8c8c86;
       --focus-ring: #141413;
       --target-size: 24px;
-      --radius-card: 1.25rem;
       --radius-pill: 999px;
     }
 
@@ -55,12 +55,13 @@
       margin: 0;
       min-block-size: 100svh;
       display: grid;
-      place-items: center;
+      align-content: center;
+      justify-items: center;
       text-align: start;
-      padding-block-start: max(1.5rem, env(safe-area-inset-top, 0px));
-      padding-block-end: max(1.5rem, env(safe-area-inset-bottom, 0px));
-      padding-inline-start: max(1rem, env(safe-area-inset-left, 0px));
-      padding-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+      padding-block-start: max(clamp(1.25rem, 4vh, 3rem), env(safe-area-inset-top, 0px));
+      padding-block-end: max(clamp(1.5rem, 4vh, 3rem), env(safe-area-inset-bottom, 0px));
+      padding-inline-start: max(clamp(1.25rem, 5vw, 3.5rem), env(safe-area-inset-left, 0px));
+      padding-inline-end: max(clamp(1.25rem, 5vw, 3.5rem), env(safe-area-inset-right, 0px));
       overflow-wrap: break-word;
     }
 
@@ -72,9 +73,9 @@
 
     h1 {
       margin: 0;
-      font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.75rem);
+      font-size: clamp(1.5rem, 1.15rem + 1.8vw, 2.35rem);
       font-weight: 600;
-      line-height: 1.2;
+      line-height: 1.18;
       letter-spacing: -0.025em;
       text-wrap: balance;
     }
@@ -113,20 +114,13 @@
     }
 
     main {
-      inline-size: min(100%, 26rem);
+      inline-size: min(100%, 44rem);
       container: player-card / inline-size;
     }
 
     .card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-card);
-      padding: clamp(1.25rem, 1rem + 2vw, 1.85rem);
-      box-shadow:
-        0 1px 2px rgba(20, 20, 19, 0.04),
-        0 16px 40px -12px rgba(20, 20, 19, 0.08);
       display: grid;
-      gap: 1.5rem;
+      gap: clamp(1.35rem, 1rem + 1.5vw, 2rem);
     }
 
     /* Header row */
@@ -183,9 +177,9 @@
       display: grid;
       grid-template-columns: auto 1fr;
       align-items: center;
-      gap: 1.25rem;
-      padding: 1.15rem 1.25rem;
-      background-color: var(--bg-page);
+      gap: clamp(1.15rem, 0.85rem + 1.5vw, 1.85rem);
+      padding: clamp(1.15rem, 0.9rem + 1.4vw, 1.75rem);
+      background-color: var(--bg-surface);
       border: 1px solid var(--border-hairline);
       border-radius: 0.9rem;
     }
@@ -199,8 +193,8 @@
     }
 
     .disc-wrap {
-      inline-size: 6.25rem;
-      block-size: 6.25rem;
+      inline-size: clamp(6rem, 4.75rem + 4vw, 8.75rem);
+      block-size: clamp(6rem, 4.75rem + 4vw, 8.75rem);
       flex-shrink: 0;
       display: grid;
       place-items: center;
@@ -236,7 +230,7 @@
       inline-size: 38%;
       block-size: 38%;
       border-radius: 50%;
-      background-color: var(--bg-page);
+      background-color: var(--bg-surface);
       border: 1px solid rgba(20, 20, 19, 0.25);
       display: grid;
       place-items: center;
@@ -543,7 +537,7 @@
     .transcript-body {
       margin-top: 0.75rem;
       padding: 0.9rem 1rem;
-      background-color: var(--bg-page);
+      background-color: var(--bg-surface);
       border: 1px solid var(--border-hairline);
       border-radius: 0.75rem;
       font-size: 0.875rem;
@@ -570,6 +564,7 @@
       :root {
         --bg-page: Canvas;
         --bg-card: Canvas;
+        --bg-surface: Canvas;
         --bg-subtle: Canvas;
         --border-hairline: CanvasText;
         --border-control: ButtonText;
