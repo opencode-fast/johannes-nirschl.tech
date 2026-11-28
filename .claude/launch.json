@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "cookies", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "8787", "--directory", "/Users/johannesnirschl/Documents/Personal/Website/cookies"], "port": 8787 }
+  ]
+}
