@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Zum Geburtstag viel Glück – Mama</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-page: #ffffff;
+      --bg-card: #ffffff;
+      --bg-surface: #f5f5f3;
+      --bg-subtle: #efefec;
+      --border-hairline: #e4e4e0;
+      --border-control: #8c8c86;
+      --ink-primary: #141413;
+      --ink-secondary: #575753;
+      --ink-inverse: #ffffff;
+      --track-unfilled: #8c8c86;
+      --focus-ring: #141413;
+      --target-size: 24px;
+      --radius-pill: 999px;
+    }
+
+    @media (pointer: coarse) {
+      :root {
+        --target-size: 44px;
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      :root {
+        --border-hairline: #767670;
+        --border-control: #4a4a46;
+        --ink-secondary: #3b3b38;
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-block-size: 100svh;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      text-align: start;
+      padding-block-start: max(clamp(1.25rem, 4vh, 3rem), env(safe-area-inset-top, 0px));
+      padding-block-end: max(clamp(1.5rem, 4vh, 3rem), env(safe-area-inset-bottom, 0px));
+      padding-inline-start: max(clamp(1.25rem, 5vw, 3.5rem), env(safe-area-inset-left, 0px));
+      padding-inline-end: max(clamp(1.25rem, 5vw, 3.5rem), env(safe-area-inset-right, 0px));
+      overflow-wrap: break-word;
+    }
+
+    img,
+    video {
+      max-inline-size: 100%;
+      block-size: auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 1.15rem + 1.8vw, 2.35rem);
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+
+    p {
+      margin: 0;
+      text-wrap: pretty;
+      max-inline-size: 60ch;
+    }
+
+    :where(a, code) {
+      overflow-wrap: anywhere;
+    }
+
+    :where(button, a, summary, input[type="range"]):focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 4px;
+    }
+
+    :where(button, a.util-link) {
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+      font: inherit;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    main {
+      inline-size: min(100%, 44rem);
+      container: player-card / inline-size;
+    }
+
+    .card {
+      display: grid;
+      gap: clamp(1.35rem, 1rem + 1.5vw, 2rem);
+    }
+
+    /* Header row */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      padding: 0.2rem;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-pill);
+      gap: 0.15rem;
+    }
+
+    .mode-btn {
+      border: 0;
+      border-radius: var(--radius-pill);
+      padding: 0.3rem 0.85rem;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background-color: var(--ink-primary);
+      color: var(--ink-inverse);
+    }
+
+    .mode-btn:hover:not([aria-pressed="true"]) {
+      color: var(--ink-primary);
+    }
+
+    .title-block {
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .subtitle {
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Stage */
+    .audio-stage {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: clamp(1.15rem, 0.85rem + 1.5vw, 1.85rem);
+      padding: clamp(1.15rem, 0.9rem + 1.4vw, 1.75rem);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 0.9rem;
+    }
+
+    @container player-card (inline-size < 20rem) {
+      .audio-stage {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+      }
+    }
+
+    .disc-wrap {
+      inline-size: clamp(6rem, 4.75rem + 4vw, 8.75rem);
+      block-size: clamp(6rem, 4.75rem + 4vw, 8.75rem);
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .vinyl-disc {
+      position: relative;
+      inline-size: 100%;
+      block-size: 100%;
+      border-radius: 50%;
+      background:
+        conic-gradient(
+          from 25deg,
+          transparent 0deg 32deg,
+          rgba(255, 255, 255, 0.08) 50deg 64deg,
+          transparent 84deg 212deg,
+          rgba(255, 255, 255, 0.07) 230deg 244deg,
+          transparent 264deg 360deg
+        ),
+        repeating-radial-gradient(
+          circle at center,
+          #181817 0 2px,
+          #252523 2px 3.5px
+        );
+      border: 1px solid #141413;
+      box-shadow: 0 6px 18px rgba(20, 20, 19, 0.14);
+      display: grid;
+      place-items: center;
+    }
+
+    .vinyl-label {
+      position: relative;
+      inline-size: 38%;
+      block-size: 38%;
+      border-radius: 50%;
+      background-color: var(--bg-surface);
+      border: 1px solid rgba(20, 20, 19, 0.25);
+      display: grid;
+      place-items: center;
+    }
+
+    .vinyl-marker {
+      position: absolute;
+      inset-block-start: 16%;
+      inline-size: 4px;
+      block-size: 4px;
+      border-radius: 50%;
+      background-color: var(--ink-primary);
+    }
+
+    .vinyl-spindle {
+      inline-size: 7px;
+      block-size: 7px;
+      border-radius: 50%;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-control);
+    }
+
+    @keyframes disc-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .vinyl-disc {
+        animation: disc-spin 8s linear infinite;
+        animation-play-state: paused;
+      }
+      .is-playing .vinyl-disc {
+        animation-play-state: running;
+      }
+    }
+
+    .stage-copy {
+      display: grid;
+      gap: 0.25rem;
+      min-inline-size: 0;
+    }
+
+    .stage-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .lyric-line {
+      min-block-size: 1.65rem;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      line-height: 1.45;
+    }
+
+    .lyric-line.is-muted {
+      color: var(--ink-secondary);
+      font-weight: 400;
+    }
+
+    .video-shell {
+      border-radius: 0.9rem;
+      overflow: hidden;
+      background-color: #111111;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .video-shell video {
+      display: block;
+      inline-size: 100%;
+      aspect-ratio: 16 / 9;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Scrubber (modern-web-guidance: slider) */
+    .scrubber-group {
+      display: grid;
+      gap: 0.1rem;
+    }
+
+    input[type="range"].seek-slider {
+      --slider-track-size: 0.25rem;
+      --slider-thumb-size: 0.95rem;
+      --slider-track-radius: 999px;
+      --slider-thumb-radius: 50%;
+      --slider-track-color: var(--track-unfilled);
+      --slider-fill-color: var(--ink-primary);
+      --slider-thumb-color: var(--ink-primary);
+      --slider-direction: to right;
+
+      --attr-min: attr(min type(<number>), 0);
+      --attr-max: attr(max type(<number>), 70);
+      --control-value: attr(value type(<number>), 0);
+      --slider-progress: calc(
+        progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+      );
+
+      appearance: none;
+      inline-size: 100%;
+      block-size: 2.75rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    @supports not (opacity: progress(1, 0, 100)) {
+      input[type="range"].seek-slider {
+        --slider-progress: calc(
+          (var(--control-value) - var(--attr-min)) /
+          (var(--attr-max) - var(--attr-min)) * 100%
+        );
+      }
+    }
+
+    input[type="range"].seek-slider::-webkit-slider-runnable-track {
+      block-size: var(--slider-track-size);
+      border: 0;
+      border-radius: var(--slider-track-radius);
+      background: linear-gradient(
+        var(--slider-direction),
+        var(--slider-fill-color) var(--slider-progress),
+        var(--slider-track-color) var(--slider-progress)
+      );
+    }
+
+    input[type="range"].seek-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      margin-block-start: calc(
+        (var(--slider-track-size) - var(--slider-thumb-size)) / 2
+      );
+      border: 0;
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+    }
+
+    input[type="range"].seek-slider::-moz-range-track {
+      block-size: var(--slider-track-size);
+      border: 0;
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-track-color);
+    }
+
+    input[type="range"].seek-slider::-moz-range-progress {
+      block-size: var(--slider-track-size);
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-fill-color);
+    }
+
+    input[type="range"].seek-slider::-moz-range-thumb {
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      border: 0;
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Transport row */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .transport-center {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .icon-btn {
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+      border-radius: 50%;
+      border: 1px solid var(--border-control);
+      background-color: var(--bg-card);
+      color: var(--ink-primary);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .play-btn {
+      inline-size: 3.75rem;
+      block-size: 3.75rem;
+      border-radius: 50%;
+      border: 0;
+      background-color: var(--ink-primary);
+      color: var(--ink-inverse);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+
+    .play-btn:hover {
+      opacity: 0.88;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .play-btn:active,
+      .icon-btn:active {
+        transform: scale(0.95);
+      }
+    }
+
+    .spacer-balance {
+      inline-size: 2.75rem;
+      flex-shrink: 0;
+    }
+
+    @container player-card (inline-size < 20rem) {
+      .spacer-balance {
+        display: none;
+      }
+      .controls {
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+    }
+
+    /* Quiet footer strip inside card */
+    .card-footer {
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 1rem;
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .footer-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    details.transcript[open] {
+      flex: 1 0 100%;
+    }
+
+    .downloads {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .util-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      text-decoration-color: var(--border-control);
+      transition: color 0.15s ease;
+    }
+
+    .util-link:hover {
+      color: var(--ink-primary);
+      text-decoration-color: var(--ink-primary);
+    }
+
+    details.transcript summary {
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      padding-block: 0.25rem;
+      list-style-position: inside;
+    }
+
+    details.transcript summary:hover {
+      color: var(--ink-primary);
+    }
+
+    .transcript-body {
+      margin-top: 0.75rem;
+      padding: 0.9rem 1rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 0.75rem;
+      font-size: 0.875rem;
+      color: var(--ink-primary);
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .cue-note {
+      color: var(--ink-secondary);
+      font-size: 0.8125rem;
+    }
+
+    .status-msg {
+      font-size: 0.875rem;
+      color: #a61b1b;
+    }
+
+    .status-msg:empty {
+      display: none;
+    }
+
+    @media (forced-colors: active) {
+      :root {
+        --bg-page: Canvas;
+        --bg-card: Canvas;
+        --bg-surface: Canvas;
+        --bg-subtle: Canvas;
+        --border-hairline: CanvasText;
+        --border-control: ButtonText;
+        --ink-primary: CanvasText;
+        --ink-secondary: CanvasText;
+        --ink-inverse: HighlightText;
+        --track-unfilled: CanvasText;
+        --focus-ring: Highlight;
+      }
+      .play-btn,
+      .mode-btn[aria-pressed="true"] {
+        background-color: Highlight;
+        color: HighlightText;
+        border: 1px solid Highlight;
+      }
+      .vinyl-disc,
+      .vinyl-label {
+        border-color: CanvasText;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article class="card" id="player-card">
+      <div class="top-bar">
+        <div class="mode-switch" role="group" aria-label="Wiedergabemodus">
+          <button type="button" class="mode-btn" id="mode-audio" aria-pressed="true">Audio</button>
+          <button type="button" class="mode-btn" id="mode-video" aria-pressed="false">Video</button>
+        </div>
+      </div>
+
+      <header class="title-block">
+        <h1>Zum Geburtstag viel Glück</h1>
+        <p class="subtitle">Alles Gute zum Geburtstag.</p>
+      </header>
+
+      <audio id="audio-el" preload="metadata" src="mama-birthday.mp3" aria-details="lyrics-transcript"></audio>
+
+      <!-- Minimalist Audio Stage -->
+      <div id="audio-stage" class="audio-stage">
+        <div class="disc-wrap" aria-hidden="true">
+          <div class="vinyl-disc">
+            <div class="vinyl-label">
+              <span class="vinyl-marker"></span>
+              <span class="vinyl-spindle"></span>
+            </div>
+          </div>
+        </div>
+        <div class="stage-copy">
+          <span class="stage-label" id="stage-status">Pausiert</span>
+          <p class="lyric-line is-muted" id="lyric-line">Bereit zum Abspielen</p>
+        </div>
+      </div>
+
+      <!-- Lazy-loaded Video Stage -->
+      <div class="video-shell" id="video-stage" hidden>
+        <video id="video-el" playsinline preload="none" controls aria-label="Geburtstagsvideo mit Mama als Sängerin">
+          <source src="mama-birthday.mp4" type="video/mp4">
+          <track src="captions.vtt" kind="captions" srclang="de" label="Deutsch" default>
+        </video>
+      </div>
+
+      <!-- Native accessible range scrubber -->
+      <div class="scrubber-group">
+        <label for="seek-slider" class="visually-hidden">Wiedergabeposition</label>
+        <input
+          type="range"
+          id="seek-slider"
+          class="seek-slider"
+          min="0"
+          max="70.1"
+          step="0.1"
+          value="0"
+          aria-valuetext="0:00 von 1:10"
+        >
+        <div class="time-row">
+          <span id="time-current">0:00</span>
+          <span id="time-total">1:10</span>
+        </div>
+      </div>
+
+      <!-- Minimal Transport -->
+      <div class="controls">
+        <div class="spacer-balance" aria-hidden="true"></div>
+
+        <div class="transport-center">
+          <button type="button" class="icon-btn" id="btn-back" aria-label="10 Sekunden zurück">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+              <text x="8.2" y="15.2" font-size="7" font-weight="600" stroke="none" fill="currentColor">10</text>
+            </svg>
+          </button>
+
+          <button type="button" class="play-btn" id="btn-play" aria-label="Abspielen">
+            <svg id="icon-play" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.14v14l11-7-11-7z"/>
+            </svg>
+            <svg id="icon-pause" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" hidden>
+              <rect x="6.5" y="5" width="4" height="14" rx="1"/>
+              <rect x="13.5" y="5" width="4" height="14" rx="1"/>
+            </svg>
+          </button>
+
+          <button type="button" class="icon-btn" id="btn-fwd" aria-label="10 Sekunden vor">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/>
+              <path d="M21 3v5h-5"/>
+              <text x="8.2" y="15.2" font-size="7" font-weight="600" stroke="none" fill="currentColor">10</text>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="icon-btn" id="btn-mute" aria-label="Stummschalten">
+          <svg id="icon-vol" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+          <svg id="icon-muted" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="22" y1="9" x2="16" y2="15"/>
+            <line x1="16" y1="9" x2="22" y2="15"/>
+          </svg>
+        </button>
+      </div>
+
+      <p class="status-msg" id="status-msg" role="status" aria-live="polite"></p>
+
+      <div class="card-footer">
+        <div class="footer-row">
+          <details class="transcript" id="lyrics-transcript">
+            <summary>Liedtext</summary>
+            <div class="transcript-body">
+              <p class="cue-note">0:00 – 0:07 · Intro</p>
+              <p>
+                Zum Geburtstag viel Glück,<br>
+                zum Geburtstag viel Glück,<br>
+                zum Geburtstag alles Gute,<br>
+                zum Geburtstag viel Glück.
+              </p>
+              <p class="cue-note">0:22 – 0:36 · Zwischenspiel</p>
+              <p>
+                Zum Geburtstag viel Glück,<br>
+                zum Geburtstag viel Glück,<br>
+                zum Geburtstag alles Gute,<br>
+                zum Geburtstag viel Glück.<br>
+                Zum Geburtstag alles Gute,<br>
+                zum Geburtstag viel Glück.
+              </p>
+              <p class="cue-note">0:58 – 1:10 · Finale</p>
+            </div>
+          </details>
+
+          <div class="downloads">
+            <a class="util-link" href="mama-birthday.mp3" download="Mama_Zum_Geburtstag_viel_Glueck.mp3">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              MP3
+            </a>
+            <a class="util-link" href="mama-birthday.mp4" download="Mama_Zum_Geburtstag_viel_Glueck.mp4">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Video
+            </a>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    (() => {
+      const card = document.getElementById('player-card');
+      const audioEl = document.getElementById('audio-el');
+      const videoEl = document.getElementById('video-el');
+      const audioStage = document.getElementById('audio-stage');
+      const videoStage = document.getElementById('video-stage');
+      const modeAudioBtn = document.getElementById('mode-audio');
+      const modeVideoBtn = document.getElementById('mode-video');
+      const playBtn = document.getElementById('btn-play');
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const backBtn = document.getElementById('btn-back');
+      const fwdBtn = document.getElementById('btn-fwd');
+      const muteBtn = document.getElementById('btn-mute');
+      const iconVol = document.getElementById('icon-vol');
+      const iconMuted = document.getElementById('icon-muted');
+      const seekSlider = document.getElementById('seek-slider');
+      const timeCurrent = document.getElementById('time-current');
+      const timeTotal = document.getElementById('time-total');
+      const lyricLine = document.getElementById('lyric-line');
+      const stageStatus = document.getElementById('stage-status');
+      const statusMsg = document.getElementById('status-msg');
+
+      const LYRICS = [
+        { start: 0.0, end: 7.5, text: 'Instrumental-Intro', muted: true },
+        { start: 7.5, end: 11.1, text: 'Zum Geburtstag viel Glück,', muted: false },
+        { start: 11.1, end: 14.7, text: 'zum Geburtstag viel Glück,', muted: false },
+        { start: 14.7, end: 18.6, text: 'zum Geburtstag alles Gute,', muted: false },
+        { start: 18.6, end: 22.3, text: 'zum Geburtstag viel Glück.', muted: false },
+        { start: 22.3, end: 36.2, text: 'Zwischenspiel', muted: true },
+        { start: 36.2, end: 39.8, text: 'Zum Geburtstag viel Glück,', muted: false },
+        { start: 39.8, end: 43.5, text: 'zum Geburtstag viel Glück,', muted: false },
+        { start: 43.5, end: 47.3, text: 'zum Geburtstag alles Gute,', muted: false },
+        { start: 47.3, end: 50.6, text: 'zum Geburtstag viel Glück.', muted: false },
+        { start: 50.6, end: 54.5, text: 'Zum Geburtstag alles Gute,', muted: false },
+        { start: 54.5, end: 58.3, text: 'zum Geburtstag viel Glück.', muted: false },
+        { start: 58.3, end: 71.0, text: 'Finale', muted: true }
+      ];
+
+      let activeMode = 'audio';
+      let isSeeking = false;
+      let isPointerScrubbing = false;
+
+      function getMedia() {
+        return activeMode === 'audio' ? audioEl : videoEl;
+      }
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '0:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${m}:${String(s).padStart(2, '0')}`;
+      }
+
+      function syncSliderStyle() {
+        const min = seekSlider.min || '0';
+        const max = seekSlider.max || '70.1';
+        seekSlider.style.setProperty('--attr-min', min);
+        seekSlider.style.setProperty('--attr-max', max);
+        seekSlider.style.setProperty('--control-value', seekSlider.value);
+        seekSlider.setAttribute(
+          'aria-valuetext',
+          `${formatTime(Number(seekSlider.value))} von ${formatTime(Number(max))}`
+        );
+      }
+
+      function updatePlayUI(playing) {
+        card.classList.toggle('is-playing', playing);
+        iconPlay.toggleAttribute('hidden', playing);
+        iconPause.toggleAttribute('hidden', !playing);
+        playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Abspielen');
+        stageStatus.textContent = playing ? 'Läuft' : 'Pausiert';
+      }
+
+      function updateMuteUI(muted) {
+        iconVol.toggleAttribute('hidden', muted);
+        iconMuted.toggleAttribute('hidden', !muted);
+        muteBtn.setAttribute('aria-label', muted ? 'Ton aktivieren' : 'Stummschalten');
+      }
+
+      function updateLyric(t) {
+        const cue = LYRICS.find((c) => t >= c.start && t < c.end);
+        if (cue) {
+          lyricLine.textContent = cue.text;
+          lyricLine.classList.toggle('is-muted', cue.muted);
+        }
+      }
+
+      function syncFromMedia() {
+        const media = getMedia();
+        const dur = Number.isFinite(media.duration) && media.duration > 0 ? media.duration : 70.1;
+        seekSlider.max = dur.toFixed(1);
+        timeTotal.textContent = formatTime(dur);
+        if (!isSeeking) {
+          seekSlider.value = media.currentTime.toFixed(1);
+          timeCurrent.textContent = formatTime(media.currentTime);
+          syncSliderStyle();
+        }
+        if (media.currentTime > 0 || !media.paused) {
+          updateLyric(media.currentTime);
+        }
+      }
+
+      async function togglePlay() {
+        statusMsg.textContent = '';
+        const media = getMedia();
+        if (media.paused) {
+          try {
+            await media.play();
+          } catch (_) {
+            statusMsg.textContent = 'Wiedergabe konnte nicht gestartet werden. Bitte erneut tippen.';
+          }
+        } else {
+          media.pause();
+        }
+      }
+
+      function switchMode(nextMode) {
+        if (nextMode === activeMode) return;
+        const prevMedia = getMedia();
+        const wasPlaying = !prevMedia.paused;
+        const savedTime = prevMedia.currentTime;
+        const savedMuted = prevMedia.muted;
+        prevMedia.pause();
+
+        activeMode = nextMode;
+        const isAudio = nextMode === 'audio';
+        modeAudioBtn.setAttribute('aria-pressed', String(isAudio));
+        modeVideoBtn.setAttribute('aria-pressed', String(!isAudio));
+        audioStage.hidden = !isAudio;
+        videoStage.hidden = isAudio;
+
+        const nextMedia = getMedia();
+        nextMedia.muted = savedMuted;
+        const applyTimeAndResume = () => {
+          try {
+            nextMedia.currentTime = savedTime;
+          } catch (_) {}
+          syncFromMedia();
+          if (wasPlaying) {
+            nextMedia.play().catch(() => {});
+          }
+        };
+
+        if (nextMedia.readyState >= 1) {
+          applyTimeAndResume();
+        } else {
+          nextMedia.addEventListener('loadedmetadata', applyTimeAndResume, { once: true });
+          nextMedia.load();
+        }
+      }
+
+      [audioEl, videoEl].forEach((el) => {
+        el.addEventListener('loadedmetadata', () => {
+          if (el === getMedia()) syncFromMedia();
+        });
+        el.addEventListener('timeupdate', () => {
+          if (el === getMedia()) syncFromMedia();
+        });
+        el.addEventListener('play', () => {
+          if (el === getMedia()) updatePlayUI(true);
+        });
+        el.addEventListener('pause', () => {
+          if (el === getMedia()) updatePlayUI(false);
+        });
+        el.addEventListener('ended', () => {
+          if (el === getMedia()) {
+            updatePlayUI(false);
+            lyricLine.textContent = 'Fertig abgespielt';
+            lyricLine.classList.add('is-muted');
+          }
+        });
+        el.addEventListener('volumechange', () => {
+          if (el === getMedia()) updateMuteUI(el.muted);
+        });
+        el.addEventListener('error', () => {
+          if (el === getMedia()) {
+            statusMsg.textContent = 'Mediendatei nicht gefunden. MP3 und MP4 müssen im selben Ordner liegen.';
+          }
+        });
+      });
+
+      playBtn.addEventListener('click', togglePlay);
+      modeAudioBtn.addEventListener('click', () => switchMode('audio'));
+      modeVideoBtn.addEventListener('click', () => switchMode('video'));
+
+      backBtn.addEventListener('click', () => {
+        const m = getMedia();
+        m.currentTime = Math.max(0, m.currentTime - 10);
+        syncFromMedia();
+      });
+
+      fwdBtn.addEventListener('click', () => {
+        const m = getMedia();
+        const dur = Number.isFinite(m.duration) ? m.duration : 70.1;
+        m.currentTime = Math.min(dur, m.currentTime + 10);
+        syncFromMedia();
+      });
+
+      muteBtn.addEventListener('click', () => {
+        const nextMuted = !getMedia().muted;
+        audioEl.muted = nextMuted;
+        videoEl.muted = nextMuted;
+        updateMuteUI(nextMuted);
+      });
+
+      seekSlider.addEventListener('pointerdown', () => {
+        isPointerScrubbing = true;
+        isSeeking = true;
+      });
+
+      seekSlider.addEventListener('pointerup', () => {
+        isPointerScrubbing = false;
+      });
+
+      seekSlider.addEventListener('input', () => {
+        const targetTime = Number(seekSlider.value);
+        timeCurrent.textContent = formatTime(targetTime);
+        syncSliderStyle();
+        updateLyric(targetTime);
+        if (!isPointerScrubbing) {
+          getMedia().currentTime = targetTime;
+        }
+      });
+
+      seekSlider.addEventListener('change', () => {
+        getMedia().currentTime = Number(seekSlider.value);
+        isPointerScrubbing = false;
+        isSeeking = false;
+        syncFromMedia();
+      });
+
+      syncSliderStyle();
+    })();
+  </script>
+</body>
+</html>
