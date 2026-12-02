@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="de" data-mode="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#62bfff" id="theme-color-meta">
+  <meta name="description" content="Pssst… Mama schläft! Die verspielte Familien-App für ruhige Schlafenszeit.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Haia-Haia">
+
+  <title>Haia-Haia</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- Animated storybook sky & hills backdrop -->
+  <div class="sky-stage" aria-hidden="true">
+    <div class="sky-layer sky-day"></div>
+    <div class="sky-layer sky-night"></div>
+
+    <!-- Twinkling night stars -->
+    <div class="stars-layer">
+      <svg class="star star-1" viewBox="0 0 32 32" width="24" height="24">
+        <path d="M16 2 L19.5 12.5 L30 16 L19.5 19.5 L16 30 L12.5 19.5 L2 16 L12.5 12.5 Z" fill="#fff4b8" stroke="#0d1538" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <svg class="star star-2" viewBox="0 0 32 32" width="18" height="18">
+        <path d="M16 2 L19.5 12.5 L30 16 L19.5 19.5 L16 30 L12.5 19.5 L2 16 L12.5 12.5 Z" fill="#ffe169" stroke="#0d1538" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <svg class="star star-3" viewBox="0 0 32 32" width="22" height="22">
+        <path d="M16 2 L19.5 12.5 L30 16 L19.5 19.5 L16 30 L12.5 19.5 L2 16 L12.5 12.5 Z" fill="#fff8d6" stroke="#0d1538" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <svg class="star star-4" viewBox="0 0 32 32" width="16" height="16">
+        <path d="M16 2 L19.5 12.5 L30 16 L19.5 19.5 L16 30 L12.5 19.5 L2 16 L12.5 12.5 Z" fill="#ffd864" stroke="#0d1538" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <svg class="star star-5" viewBox="0 0 32 32" width="20" height="20">
+        <path d="M16 2 L19.5 12.5 L30 16 L19.5 19.5 L16 30 L12.5 19.5 L2 16 L12.5 12.5 Z" fill="#fff4b8" stroke="#0d1538" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <span class="star-dot dot-1"></span>
+      <span class="star-dot dot-2"></span>
+      <span class="star-dot dot-3"></span>
+      <span class="star-dot dot-4"></span>
+      <span class="star-dot dot-5"></span>
+    </div>
+
+    <!-- Smiling cartoon sun (Day) -->
+    <div class="celestial-sun">
+      <svg viewBox="0 0 180 180" width="136" height="136" class="sun-svg">
+        <g class="sun-rays" transform-origin="90 90">
+          <g fill="#ffd84d" stroke="#2b2142" stroke-width="5" stroke-linejoin="round">
+            <path d="M90 8 L100 32 L80 32 Z"/>
+            <path d="M90 172 L100 148 L80 148 Z"/>
+            <path d="M8 90 L32 80 L32 100 Z"/>
+            <path d="M172 90 L148 80 L148 100 Z"/>
+            <path d="M32 32 L54 42 L42 54 Z"/>
+            <path d="M148 32 L138 54 L126 42 Z"/>
+            <path d="M32 148 L42 126 L54 138 Z"/>
+            <path d="M148 148 L126 138 L138 126 Z"/>
+          </g>
+        </g>
+        <circle cx="90" cy="90" r="46" fill="#ffe159" stroke="#2b2142" stroke-width="5.5"/>
+        <circle cx="72" cy="84" r="5" fill="#2b2142"/>
+        <circle cx="108" cy="84" r="5" fill="#2b2142"/>
+        <circle cx="70" cy="82" r="1.8" fill="#ffffff"/>
+        <circle cx="106" cy="82" r="1.8" fill="#ffffff"/>
+        <ellipse cx="64" cy="96" rx="8" ry="5" fill="#ff8f8f" opacity="0.72"/>
+        <ellipse cx="116" cy="96" rx="8" ry="5" fill="#ff8f8f" opacity="0.72"/>
+        <path d="M77 98 C83 108 97 108 103 98" fill="none" stroke="#2b2142" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- Smiling sleepy crescent moon (Night) -->
+    <div class="celestial-moon">
+      <svg viewBox="0 0 180 180" width="128" height="128" class="moon-svg">
+        <defs>
+          <radialGradient id="skyMoonHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffe787" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#ffe787" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="90" cy="90" r="82" fill="url(#skyMoonHalo)"/>
+        <path d="M112 34 C76 34 46 62 46 96 C46 128 74 152 108 150 C128 149 144 137 152 121 C139 126 125 126 112 120 C88 109 78 81 88 57 C93 46 102 38 112 34 Z"
+              fill="#ffe47a" stroke="#0b1230" stroke-width="5.5" stroke-linejoin="round"/>
+        <path d="M68 94 C73 101 83 101 88 94" fill="none" stroke="#0b1230" stroke-width="4.5" stroke-linecap="round"/>
+        <ellipse cx="72" cy="107" rx="7" ry="4.2" fill="#ff8fa3" opacity="0.75"/>
+        <path d="M84 114 C91 121 101 120 106 113" fill="none" stroke="#0b1230" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- Drifting fluffy clouds -->
+    <div class="clouds-layer">
+      <svg class="cloud cloud-1" viewBox="0 0 160 86" width="136" height="72">
+        <path d="M32 68 C16 68 8 56 14 44 C18 35 28 31 38 33 C44 16 64 10 80 18 C92 8 116 12 122 28 C136 27 148 38 146 52 C144 62 135 68 124 68 Z"
+              class="cloud-fill" stroke-width="4.5" stroke-linejoin="round"/>
+      </svg>
+      <svg class="cloud cloud-2" viewBox="0 0 160 86" width="108" height="58">
+        <path d="M32 68 C16 68 8 56 14 44 C18 35 28 31 38 33 C44 16 64 10 80 18 C92 8 116 12 122 28 C136 27 148 38 146 52 C144 62 135 68 124 68 Z"
+              class="cloud-fill" stroke-width="4.5" stroke-linejoin="round"/>
+      </svg>
+      <svg class="cloud cloud-3" viewBox="0 0 160 86" width="92" height="50">
+        <path d="M32 68 C16 68 8 56 14 44 C18 35 28 31 38 33 C44 16 64 10 80 18 C92 8 116 12 122 28 C136 27 148 38 146 52 C144 62 135 68 124 68 Z"
+              class="cloud-fill" stroke-width="4.5" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <!-- Rolling storybook hills at the bottom -->
+    <svg class="hills-svg" viewBox="0 0 800 180" preserveAspectRatio="none">
+      <path class="hill-back" d="M-20 180 L-20 105 C110 42 260 50 400 96 C540 142 680 56 820 82 L820 180 Z" stroke-width="5"/>
+      <path class="hill-front" d="M-20 180 L-20 132 C160 84 300 138 470 102 C610 72 720 112 820 124 L820 180 Z" stroke-width="5"/>
+    </svg>
+  </div>
+
+  <!-- Foreground interactive app shell -->
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-pill">
+        <img src="./icons/icon.svg" alt="" width="28" height="28" class="brand-icon" aria-hidden="true">
+        <span class="brand-name">Haia-Haia</span>
+        <span id="demo-badge" class="pill-badge pill-demo" hidden>Demo</span>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" id="btn-push-quick" class="icon-btn" aria-label="Benachrichtigungen und Einstellungen" title="Benachrichtigungen">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span id="push-dot" class="status-dot" data-state="off" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" id="btn-settings" class="icon-btn" aria-label="Einstellungen öffnen" title="Einstellungen">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Contextual banners: Offline/API error, iOS Home Screen guide, Push nudge -->
+    <div class="banners-stack" id="banners-stack">
+      <div id="error-banner" class="banner banner-error" role="alert" hidden>
+        <div class="banner-body">
+          <strong class="banner-title">Ups, keine Verbindung</strong>
+          <p id="error-banner-text" class="banner-text">Letzter bekannter Stand wird angezeigt.</p>
+        </div>
+        <button type="button" id="btn-retry" class="btn-small">Nochmal</button>
+      </div>
+
+      <section id="ios-install-card" class="banner banner-ios" aria-labelledby="ios-guide-title" hidden>
+        <div class="banner-head">
+          <h2 id="ios-guide-title" class="banner-heading">📲 Zum Home-Bildschirm hinzufügen</h2>
+          <button type="button" id="btn-dismiss-ios" class="btn-icon-close" aria-label="Anleitung schließen">×</button>
+        </div>
+        <p class="banner-text">Auf dem iPhone klappen Push-Nachrichten erst, wenn du Haia-Haia als App öffnest:</p>
+        <ol class="ios-steps">
+          <li>
+            Tippe unten auf das <strong>Teilen-Symbol</strong>
+            <span class="ios-share-badge" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 13V3"/>
+                <path d="M6.5 6.5 10 3l3.5 3.5"/>
+                <path d="M4 10v6a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 16 16v-6"/>
+              </svg>
+            </span>
+          </li>
+          <li>Wähle <strong>„Zum Home-Bildschirm“</strong> und tippe auf <strong>„Hinzufügen“</strong></li>
+          <li>Öffne <strong>Haia-Haia</strong> danach vom Home-Bildschirm!</li>
+        </ol>
+      </section>
+
+      <div id="push-nudge" class="banner banner-nudge" hidden>
+        <div class="banner-body">
+          <strong class="banner-title">🔔 Nichts verpassen!</strong>
+          <p class="banner-text">Schalte Benachrichtigungen ein, damit du direkt hörst, wenn Mama schläft.</p>
+        </div>
+        <div class="banner-actions">
+          <button type="button" id="btn-nudge-enable" class="btn-small btn-small-primary">Einschalten</button>
+          <button type="button" id="btn-nudge-dismiss" class="btn-small btn-small-ghost">Später</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="main-container">
+      <!-- First-run Setup Card -->
+      <section id="setup-view" class="story-card setup-card" aria-labelledby="setup-title" hidden>
+        <div class="setup-badge" aria-hidden="true">
+          <img src="./icons/icon.svg" alt="" width="76" height="76">
+        </div>
+        <h1 id="setup-title" class="card-title">Willkommen bei Haia-Haia!</h1>
+        <p class="card-subtitle">Sag kurz deinen Namen und den geheimen Familien-Code – dann geht’s los.</p>
+
+        <form id="setup-form" class="story-form" novalidate>
+          <div class="field-group">
+            <label for="setup-name" class="field-label">Wie heißt du?</label>
+            <input
+              id="setup-name"
+              name="name"
+              type="text"
+              class="story-input"
+              maxlength="30"
+              required
+              autocomplete="given-name"
+              placeholder="z. B. Mama, Papa, Oma…"
+            >
+          </div>
+
+          <div class="field-group">
+            <label for="setup-code" class="field-label">Familien-Code</label>
+            <div class="password-wrap">
+              <input
+                id="setup-code"
+                name="code"
+                type="password"
+                class="story-input"
+                required
+                autocomplete="off"
+                placeholder="Geheimer Familien-Code"
+              >
+              <button type="button" class="toggle-vis-btn" data-target="setup-code" aria-label="Code anzeigen" aria-pressed="false">👁️</button>
+            </div>
+          </div>
+
+          <p id="setup-error" class="form-error" role="alert" hidden></p>
+
+          <button type="submit" id="btn-setup-submit" class="squish-btn squish-primary">
+            <span class="btn-label">Los geht’s! ✨</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Main Day/Night Interactive View -->
+      <section id="main-view" class="hero-stage" aria-live="polite" hidden>
+        <!-- Cartoon Mama character stage -->
+        <div class="character-stage" aria-hidden="true">
+          <!-- Floating Zzz bubbles in night mode -->
+          <div class="zzz-cluster">
+            <span class="zzz zzz-1">z</span>
+            <span class="zzz zzz-2">Z</span>
+            <span class="zzz zzz-3">Z</span>
+          </div>
+
+          <!-- DAY Mama (Awake, eyes open, warm smile & cozy cup) -->
+          <svg class="mama-svg mama-awake" viewBox="0 0 280 230" width="250" height="205">
+            <!-- Soft ground cushion -->
+            <ellipse cx="140" cy="204" rx="108" ry="18" fill="#ffe08a" stroke="#2b2142" stroke-width="5"/>
+            <path d="M52 192 C52 162 228 162 228 192 C228 210 52 210 52 192 Z" fill="#ffb6c1" stroke="#2b2142" stroke-width="5.5" stroke-linejoin="round"/>
+            <path d="M76 184 Q140 174 204 184" fill="none" stroke="#ff8fa3" stroke-width="4" stroke-linecap="round"/>
+
+            <!-- Hair back + top bun -->
+            <circle cx="140" cy="40" r="24" fill="#6b3f2b" stroke="#2b2142" stroke-width="5.5"/>
+            <path d="M122 48 Q140 34 158 48" fill="none" stroke="#ff7aa2" stroke-width="7" stroke-linecap="round"/>
+            <path d="M88 112 C82 68 106 46 140 46 C174 46 198 68 192 112 C190 132 178 144 168 144 L112 144 C102 144 90 132 88 112 Z"
+                  fill="#6b3f2b" stroke="#2b2142" stroke-width="5.5" stroke-linejoin="round"/>
+
+            <!-- Cozy sweater body -->
+            <path d="M84 188 C84 148 104 134 140 134 C176 134 196 148 196 188 Z"
+                  fill="#ff876c" stroke="#2b2142" stroke-width="5.5" stroke-linejoin="round"/>
+            <!-- Cute yellow heart on sweater -->
+            <path d="M140 166 C140 166 126 156 126 149 C126 144 131 142 135 145 C137 146.5 139 148.5 140 150 C141 148.5 143 146.5 145 145 C149 142 154 144 154 149 C154 156 140 166 140 166 Z"
+                  fill="#ffe169" stroke="#2b2142" stroke-width="3.5" stroke-linejoin="round"/>
+
+            <!-- Waving left arm -->
+            <path d="M90 156 C66 148 54 130 62 114 C68 103 82 108 82 120 C82 132 94 142 104 146"
+                  fill="#ff876c" stroke="#2b2142" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="67" cy="112" r="12" fill="#ffd7b8" stroke="#2b2142" stroke-width="5"/>
+
+            <!-- Right arm holding warm tea mug -->
+            <path d="M188 156 C206 160 214 170 206 182" fill="none" stroke="#ff876c" stroke-width="18" stroke-linecap="round"/>
+            <path d="M188 156 C206 160 214 170 206 182" fill="none" stroke="#2b2142" stroke-width="5.5" stroke-linecap="round"/>
+            <g transform="translate(196, 152)">
+              <path d="M24 8 C32 8 34 22 24 22" fill="none" stroke="#2b2142" stroke-width="4.5" stroke-linecap="round"/>
+              <rect x="0" y="2" width="26" height="26" rx="7" fill="#7be0c3" stroke="#2b2142" stroke-width="4.5"/>
+              <path d="M7 -4 C5 -10 10 -13 8 -19" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M18 -5 C16 -11 21 -14 19 -20" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+            </g>
+
+            <!-- Neck & Head -->
+            <rect x="129" y="124" width="22" height="18" rx="8" fill="#ffd7b8" stroke="#2b2142" stroke-width="5"/>
+            <circle cx="140" cy="96" r="40" fill="#ffd7b8" stroke="#2b2142" stroke-width="5.5"/>
+
+            <!-- Bangs framing face -->
+            <path d="M100 90 C104 60 128 52 146 56 C166 54 180 68 180 90 C166 78 152 72 138 76 C122 72 110 80 100 90 Z"
+                  fill="#6b3f2b" stroke="#2b2142" stroke-width="5" stroke-linejoin="round"/>
+
+            <!-- Rosy cheeks -->
+            <ellipse cx="114" cy="106" rx="8.5" ry="5.5" fill="#ff8fa3" opacity="0.72"/>
+            <ellipse cx="166" cy="106" rx="8.5" ry="5.5" fill="#ff8fa3" opacity="0.72"/>
+
+            <!-- Wide-open sparkling happy eyes -->
+            <circle cx="123" cy="94" r="6" fill="#2b2142"/>
+            <circle cx="157" cy="94" r="6" fill="#2b2142"/>
+            <circle cx="121" cy="92" r="2.2" fill="#ffffff"/>
+            <circle cx="155" cy="92" r="2.2" fill="#ffffff"/>
+
+            <!-- Cheerful open smile -->
+            <path d="M128 110 C134 121 146 121 152 110" fill="none" stroke="#2b2142" stroke-width="4.5" stroke-linecap="round"/>
+
+            <!-- Little cheerful sparkle -->
+            <path d="M46 72 L49 81 L58 84 L49 87 L46 96 L43 87 L34 84 L43 81 Z" fill="#fff4b8" stroke="#2b2142" stroke-width="3" stroke-linejoin="round"/>
+          </svg>
+
+          <!-- NIGHT Mama (Sleeping peacefully with starry nightcap & cozy blanket) -->
+          <svg class="mama-svg mama-asleep" viewBox="0 0 280 230" width="250" height="205">
+            <!-- Fluffy cloud-like bed & pillow -->
+            <ellipse cx="140" cy="204" rx="116" ry="18" fill="#1b295e" stroke="#080d24" stroke-width="5"/>
+            <!-- Big squishy pillow on left -->
+            <path d="M36 164 C30 132 62 114 96 120 C124 125 138 148 130 176 C122 194 44 194 36 164 Z"
+                  fill="#e4ebff" stroke="#080d24" stroke-width="5.5" stroke-linejoin="round"/>
+            <path d="M52 146 Q80 136 108 148" fill="none" stroke="#b9c8f2" stroke-width="4" stroke-linecap="round"/>
+
+            <!-- Sleeping Mama head resting snugly on pillow -->
+            <g transform="translate(88, 128) rotate(-14)">
+              <!-- Hair back -->
+              <circle cx="0" cy="4" r="37" fill="#5e3523" stroke="#080d24" stroke-width="5.5"/>
+              <!-- Face -->
+              <circle cx="6" cy="8" r="34" fill="#ffd7b8" stroke="#080d24" stroke-width="5.5"/>
+              <!-- Soft bangs -->
+              <path d="M-24 0 C-18 -20 6 -28 24 -22 C36 -18 40 -4 38 6 C26 -6 10 -10 -4 -6 C-14 -4 -20 2 -24 0 Z"
+                    fill="#5e3523" stroke="#080d24" stroke-width="4.5" stroke-linejoin="round"/>
+
+              <!-- Cozy purple starry nightcap (Schlafmütze) -->
+              <path d="M-30 -6 C-34 -44 2 -68 38 -52 C60 -42 74 -22 82 -4 C60 -12 42 -16 20 -18 C2 -18 -14 -14 -30 -6 Z"
+                    fill="#7c6cf0" stroke="#080d24" stroke-width="5.5" stroke-linejoin="round"/>
+              <circle cx="26" cy="-34" r="4" fill="#ffe787"/>
+              <circle cx="52" cy="-24" r="3.5" fill="#ffe787"/>
+              <circle cx="6" cy="-32" r="3" fill="#fff4c4"/>
+              <!-- Nightcap fluffy white brim -->
+              <path d="M-34 -2 C-12 -20 26 -24 46 -8 C52 -2 48 8 38 7 C18 -6 -8 -5 -28 8 C-36 12 -40 4 -34 -2 Z"
+                    fill="#ffffff" stroke="#080d24" stroke-width="5" stroke-linejoin="round"/>
+              <!-- Nightcap pom-pom -->
+              <circle cx="85" cy="1" r="12" fill="#ffffff" stroke="#080d24" stroke-width="5"/>
+
+              <!-- Rosy sleeping cheeks -->
+              <ellipse cx="-10" cy="20" rx="7.5" ry="4.5" fill="#ff8fa3" opacity="0.72"/>
+              <ellipse cx="26" cy="19" rx="7.5" ry="4.5" fill="#ff8fa3" opacity="0.72"/>
+
+              <!-- Peacefully closed eyes -->
+              <path d="M-12 10 C-6 18 2 18 7 10" fill="none" stroke="#080d24" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M14 10 C20 18 28 18 33 10" fill="none" stroke="#080d24" stroke-width="4.5" stroke-linecap="round"/>
+
+              <!-- Sweet gentle sleeping smile -->
+              <path d="M4 25 C9 31 17 31 22 25" fill="none" stroke="#080d24" stroke-width="4" stroke-linecap="round"/>
+            </g>
+
+            <!-- Cozy tucked-in starry quilt / blanket -->
+            <path d="M104 148 C134 128 214 128 242 158 C254 172 250 198 226 202 L68 202 C56 202 52 184 64 174 C76 164 88 158 104 148 Z"
+                  fill="#5a6be0" stroke="#080d24" stroke-width="5.5" stroke-linejoin="round"/>
+            <!-- Soft folded duvet rim -->
+            <path d="M98 148 C112 138 128 146 132 162 C136 178 124 192 108 194 L76 194 C64 194 60 180 70 172 C82 162 88 156 98 148 Z"
+                  fill="#9eb2ff" stroke="#080d24" stroke-width="5" stroke-linejoin="round"/>
+            <!-- Little hand resting near pillow -->
+            <circle cx="114" cy="158" r="10.5" fill="#ffd7b8" stroke="#080d24" stroke-width="4.5"/>
+            <!-- Golden stars on blanket -->
+            <path d="M174 152 L177 160 L185 163 L177 166 L174 174 L171 166 L163 163 L171 160 Z" fill="#ffe787"/>
+            <path d="M214 166 L216 172 L222 174 L216 176 L214 182 L212 176 L206 174 L212 172 Z" fill="#ffe787"/>
+            <circle cx="152" cy="182" r="4" fill="#c7d4ff"/>
+            <circle cx="196" cy="184" r="3.5" fill="#c7d4ff"/>
+          </svg>
+        </div>
+
+        <!-- Status Headline & Metadata -->
+        <div class="status-card">
+          <h1 id="status-title" class="status-title">Mama ist wach! ☀️</h1>
+          <p id="status-meta" class="status-meta" hidden></p>
+          <p id="status-sub" class="status-sub">Alles munter – ihr könnt ganz normal laut sein.</p>
+        </div>
+
+        <!-- Huge Squishy Action Button -->
+        <div class="action-dock">
+          <button type="button" id="btn-main-action" class="squish-btn squish-sleep">
+            <span id="main-action-label" class="btn-label">Mama geht schlafen 😴</span>
+          </button>
+          <p id="sync-status" class="sync-status"></p>
+          <button type="button" id="btn-install-top" class="chip-btn chip-install" hidden>
+            <span aria-hidden="true">📲</span>
+            <span>App installieren</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Playful Sleep Confirmation Dialog (native modal <dialog>) -->
+  <dialog id="confirm-sleep-dialog" class="story-dialog confirm-dialog" closedby="any" aria-labelledby="confirm-sleep-title">
+    <div class="dialog-inner">
+      <div class="confirm-art" aria-hidden="true">🌙</div>
+      <h1 id="confirm-sleep-title" class="dialog-title">Wirklich Haia-Haia?</h1>
+      <p id="confirm-sleep-desc" class="dialog-text">
+        Alle anderen in der Familie bekommen jetzt eine Push-Benachrichtigung, damit es schön leise wird.
+      </p>
+      <form method="dialog" class="confirm-actions">
+        <button type="submit" value="cancel" class="squish-btn squish-secondary" autofocus>
+          <span class="btn-label">Noch nicht</span>
+        </button>
+        <button type="submit" value="confirm" class="squish-btn squish-confirm-night">
+          <span class="btn-label">Ja, gute Nacht! 😴</span>
+        </button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Settings Sheet Dialog (native modal <dialog>) -->
+  <dialog id="settings-dialog" class="story-dialog settings-dialog" closedby="any" aria-labelledby="settings-title">
+    <div class="dialog-inner settings-inner">
+      <div class="sheet-header">
+        <h1 id="settings-title" class="dialog-title">Einstellungen ⚙️</h1>
+        <button type="button" id="btn-close-settings" class="btn-icon-close" aria-label="Einstellungen schließen">×</button>
+      </div>
+
+      <!-- Profile & Family Code -->
+      <section class="settings-section" aria-labelledby="sec-profile-title">
+        <h2 id="sec-profile-title" class="section-heading">Dein Profil</h2>
+        <form id="settings-profile-form" class="story-form" novalidate>
+          <div class="field-group">
+            <label for="settings-name" class="field-label">Dein Name</label>
+            <input
+              id="settings-name"
+              name="name"
+              type="text"
+              class="story-input"
+              maxlength="30"
+              required
+              autocomplete="given-name"
+            >
+          </div>
+
+          <div class="field-group">
+            <label for="settings-code" class="field-label">Familien-Code</label>
+            <div class="password-wrap">
+              <input
+                id="settings-code"
+                name="code"
+                type="password"
+                class="story-input"
+                required
+                autocomplete="off"
+              >
+              <button type="button" class="toggle-vis-btn" data-target="settings-code" aria-label="Code anzeigen" aria-pressed="false">👁️</button>
+            </div>
+          </div>
+
+          <p id="settings-profile-error" class="form-error" role="alert" hidden></p>
+
+          <button type="submit" id="btn-save-profile" class="squish-btn squish-primary squish-compact">
+            <span class="btn-label">Änderungen speichern</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- "Ich bin Mama" Toggle -->
+      <section class="settings-section" aria-labelledby="sec-role-title">
+        <h2 id="sec-role-title" class="section-heading">Rolle</h2>
+        <label class="switch-row" for="toggle-is-mama">
+          <span class="switch-copy">
+            <span class="switch-title">Ich bin Mama 💛</span>
+            <span class="switch-hint">Zeigt „Ich gehe schlafen“ statt „Mama geht schlafen“.</span>
+          </span>
+          <input id="toggle-is-mama" type="checkbox" switch class="story-switch">
+        </label>
+      </section>
+
+      <!-- Push Notifications -->
+      <section class="settings-section" aria-labelledby="sec-push-title" id="settings-push-section">
+        <div class="section-row">
+          <h2 id="sec-push-title" class="section-heading">Benachrichtigungen</h2>
+          <span id="push-status-pill" class="pill-badge">Aus</span>
+        </div>
+        <p id="push-status-desc" class="section-desc">
+          Schalte Push-Nachrichten ein, damit dein Handy klingelt, wenn Mama schlafen geht.
+        </p>
+
+        <!-- iOS Home Screen instructions inside Settings -->
+        <div id="settings-ios-guide" class="callout-box callout-info" hidden>
+          <p class="callout-title">Erst zum Home-Bildschirm hinzufügen:</p>
+          <ol class="ios-steps">
+            <li>Tippe in Safari auf <strong>Teilen</strong> (Viereck mit Pfeil nach oben).</li>
+            <li>Wähle <strong>„Zum Home-Bildschirm“</strong> → <strong>„Hinzufügen“</strong>.</li>
+            <li>Öffne <strong>Haia-Haia</strong> über das neue App-Symbol und aktiviere hier Benachrichtigungen.</li>
+          </ol>
+        </div>
+
+        <!-- Blocked permission unblock help -->
+        <div id="settings-unblock-guide" class="callout-box callout-warn" hidden>
+          <p class="callout-title">So entsperrst du Benachrichtigungen:</p>
+          <ul class="help-list">
+            <li><strong>iPhone / iPad:</strong> Einstellungen → Mitteilungen → Haia-Haia → Mitteilungen erlauben.</li>
+            <li><strong>Android / Chrome:</strong> Tippe links neben der Adresse auf das Einstellungen-/Schloss-Symbol → Berechtigungen → Benachrichtigungen erlauben.</li>
+          </ul>
+        </div>
+
+        <div class="push-buttons">
+          <button type="button" id="btn-push-enable" class="squish-btn squish-primary squish-compact" hidden>
+            <span class="btn-label">Benachrichtigungen einschalten 🔔</span>
+          </button>
+          <button type="button" id="btn-push-test" class="squish-btn squish-secondary squish-compact" hidden>
+            <span class="btn-label">Test-Benachrichtigung 🔔</span>
+          </button>
+          <button type="button" id="btn-push-disable" class="squish-btn squish-ghost squish-compact" hidden>
+            <span class="btn-label">Benachrichtigungen ausschalten</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Android / Chrome Install Section -->
+      <section class="settings-section" id="settings-install-section" aria-labelledby="sec-install-title" hidden>
+        <h2 id="sec-install-title" class="section-heading">App installieren</h2>
+        <p class="section-desc">Füge Haia-Haia direkt zu deinem Startbildschirm hinzu – wie eine echte App.</p>
+        <button type="button" id="btn-install-settings" class="squish-btn squish-primary squish-compact">
+          <span class="btn-label">App installieren 📲</span>
+        </button>
+      </section>
+
+      <footer class="settings-footer">
+        <p id="settings-meta-info" class="meta-footnote"></p>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Screen reader live announcements & toast container -->
+  <p class="visually-hidden">Statusmeldungen</p>
+  <div id="sr-live" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  <div id="toast-region" class="toast-region" role="region" aria-label="Hinweise"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

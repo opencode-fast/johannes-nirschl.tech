@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Haia-Haia schlafender Mond">
+  <defs>
+    <radialGradient id="skyGrad" cx="48%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#283d82"/>
+      <stop offset="58%" stop-color="#172456"/>
+      <stop offset="100%" stop-color="#0d1538"/>
+    </radialGradient>
+    <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffe787" stop-opacity="0.42"/>
+      <stop offset="70%" stop-color="#ffd56b" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#ffd56b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="moonGrad" x1="20%" y1="12%" x2="82%" y2="88%">
+      <stop offset="0%" stop-color="#fff4b8"/>
+      <stop offset="50%" stop-color="#ffd864"/>
+      <stop offset="100%" stop-color="#f7b23b"/>
+    </linearGradient>
+    <linearGradient id="capGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#8b7cf7"/>
+      <stop offset="100%" stop-color="#5b46c6"/>
+    </linearGradient>
+    <linearGradient id="cloudGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d7e4ff"/>
+      <stop offset="100%" stop-color="#9cb5eb"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed night-blue sky background -->
+  <rect width="512" height="512" fill="url(#skyGrad)"/>
+
+  <!-- Soft moon aura -->
+  <circle cx="246" cy="264" r="196" fill="url(#moonGlow)"/>
+
+  <!-- Twinkling storybook stars -->
+  <g fill="#fff2a6" stroke="#10183a" stroke-width="5" stroke-linejoin="round">
+    <path d="M96 102 L104 122 L124 130 L104 138 L96 158 L88 138 L68 130 L88 122 Z"/>
+    <path d="M412 94 L418 110 L434 116 L418 122 L412 138 L406 122 L390 116 L406 110 Z"/>
+    <path d="M418 290 L423 302 L435 307 L423 312 L418 324 L413 312 L401 307 L413 302 Z"/>
+    <circle cx="116" cy="222" r="8"/>
+    <circle cx="372" cy="176" r="7"/>
+    <circle cx="84" cy="316" r="6"/>
+  </g>
+
+  <!-- Fluffy dreamy cloud cushion behind moon base -->
+  <path d="M90 396 C70 396 58 378 66 360 C72 346 88 340 104 344 C112 318 140 304 168 314 C184 294 218 292 238 308 C258 294 292 296 308 318 C334 308 364 322 372 346 C392 342 414 356 416 376 C418 394 402 408 382 408 L104 408 C96 408 94 396 90 396 Z"
+        fill="url(#cloudGrad)" stroke="#10183a" stroke-width="11" stroke-linejoin="round" opacity="0.95"/>
+
+  <!-- Round sleepy cartoon moon -->
+  <g transform="translate(0, 6)">
+    <circle cx="244" cy="260" r="126" fill="url(#moonGrad)" stroke="#10183a" stroke-width="13"/>
+
+    <!-- Subtle warm moon craters -->
+    <circle cx="174" cy="212" r="16" fill="#f3ad38" opacity="0.45"/>
+    <circle cx="318" cy="296" r="20" fill="#f3ad38" opacity="0.4"/>
+    <circle cx="186" cy="328" r="12" fill="#f3ad38" opacity="0.42"/>
+    <circle cx="314" cy="216" r="11" fill="#fff8d6" opacity="0.55"/>
+
+    <!-- Cozy striped nightcap perched on top-right of moon -->
+    <path d="M164 170 C198 106 296 92 356 144 C382 166 400 198 412 222 C382 214 358 202 332 198 C272 188 214 190 164 170 Z"
+          fill="url(#capGrad)" stroke="#10183a" stroke-width="12" stroke-linejoin="round"/>
+    <!-- Tiny stars on nightcap -->
+    <circle cx="268" cy="144" r="7" fill="#ffe787"/>
+    <circle cx="322" cy="164" r="6" fill="#ffe787"/>
+    <circle cx="222" cy="158" r="5" fill="#fff4c4"/>
+    <!-- Fluffy cap brim -->
+    <path d="M150 174 C186 150 286 148 344 188 C354 195 352 212 338 214 C282 184 202 182 158 200 C144 205 138 184 150 174 Z"
+          fill="#ffffff" stroke="#10183a" stroke-width="11" stroke-linejoin="round"/>
+    <!-- Fluffy pom-pom at tip of nightcap -->
+    <circle cx="418" cy="228" r="22" fill="#ffffff" stroke="#10183a" stroke-width="11"/>
+
+    <!-- Rosy cheeks -->
+    <ellipse cx="184" cy="284" rx="22" ry="13" fill="#ff8fa3" opacity="0.72"/>
+    <ellipse cx="304" cy="284" rx="22" ry="13" fill="#ff8fa3" opacity="0.72"/>
+
+    <!-- Closed peaceful sleeping eyes -->
+    <path d="M180 256 C192 272 214 272 226 256" fill="none" stroke="#10183a" stroke-width="11" stroke-linecap="round"/>
+    <path d="M262 256 C274 272 296 272 308 256" fill="none" stroke="#10183a" stroke-width="11" stroke-linecap="round"/>
+    <!-- Cute tiny eyelashes -->
+    <path d="M182 262 L172 268" stroke="#10183a" stroke-width="7" stroke-linecap="round"/>
+    <path d="M306 262 L316 268" stroke="#10183a" stroke-width="7" stroke-linecap="round"/>
+
+    <!-- Peaceful cozy smile -->
+    <path d="M226 294 C236 308 254 308 264 294" fill="none" stroke="#10183a" stroke-width="9.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Floating Zzz strokes (vector paths so no font dependency) -->
+  <g fill="none" stroke="#fff4b8" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Small z -->
+    <path d="M332 108 L354 108 L332 132 L354 132" stroke="#10183a" stroke-width="13"/>
+    <path d="M332 108 L354 108 L332 132 L354 132" stroke="#fff4b8" stroke-width="6.5"/>
+    <!-- Big Z -->
+    <path d="M366 64 L398 64 L366 98 L398 98" stroke="#10183a" stroke-width="15"/>
+    <path d="M366 64 L398 64 L366 98 L398 98" stroke="#ffe169" stroke-width="8"/>
+  </g>
+</svg>
