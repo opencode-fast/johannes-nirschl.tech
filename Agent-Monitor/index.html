@@ -504,8 +504,11 @@
       <div class="part-selector" id="partSelector"></div>
 
       <div class="insp-header">
-        <div class="insp-title" id="inspTitle">Ring 1 (Left)</div>
-        <div class="insp-sub" id="inspSub">16 LEDs · D0</div>
+        <div>
+          <div class="insp-title" id="inspTitle">Ring 1 (Left)</div>
+          <div class="insp-sub" id="inspSub">16 LEDs · D0</div>
+        </div>
+        <button class="mini-btn primary" id="partPowerBtn" title="Dieses Teil einzeln ein- oder ausschalten">AN</button>
       </div>
 
       <div class="insp-body">
@@ -1107,6 +1110,12 @@
       document.getElementById('inspTitle').textContent = info.label;
       document.getElementById('inspSub').textContent = info.sub;
 
+      const powerKey = selectedPart === 'encoder' ? 'lcd' : selectedPart;
+      const isPartOn = appState.config.part_power?.[powerKey] !== false;
+      const ppBtn = document.getElementById('partPowerBtn');
+      ppBtn.textContent = isPartOn ? 'AN' : 'AUS';
+      ppBtn.className = isPartOn ? 'mini-btn primary' : 'mini-btn';
+
       const lcdWrap = document.getElementById('lcdSlotsWrap');
       if (info.kind === 'lcd') {
         lcdWrap.style.display = 'block';
@@ -1343,12 +1352,13 @@
       }
 
       const powerOn = appState.config.power !== false && (appState.rendered.brightness || 0) > 0;
+      const lcdOn = powerOn && appState.rendered.lcd_on !== false;
       const pBtn = document.getElementById('powerBtn');
       pBtn.textContent = powerOn ? 'ON' : 'OFF';
       pBtn.className = powerOn ? 'mini-btn primary' : 'mini-btn';
 
       const pg = appState.rendered.lcd_pages[selectedLcdSlot] || appState.rendered.lcd_pages[0];
-      if (!powerOn) {
+      if (!lcdOn) {
         lcdCtx.fillStyle = '#0e1116';
         lcdCtx.fillRect(0, 0, 512, 176);
         lcdTex.needsUpdate = true;
@@ -1431,6 +1441,13 @@
     document.getElementById('powerBtn').addEventListener('click', () => {
       const nextPower = !(appState?.config?.power !== false);
       postConfig({ power: nextPower });
+    });
+    document.getElementById('partPowerBtn').addEventListener('click', () => {
+      if (!appState) return;
+      const powerKey = selectedPart === 'encoder' ? 'lcd' : selectedPart;
+      const current = { ...(appState.config.part_power || {}) };
+      current[powerKey] = !(current[powerKey] !== false);
+      postConfig({ part_power: current });
     });
     document.getElementById('brightnessSlider').addEventListener('change', (e) => {
       const val = parseInt(e.target.value, 10);
