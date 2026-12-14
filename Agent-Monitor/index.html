@@ -472,6 +472,7 @@
     <div class="presets" id="presetBar"></div>
 
     <div class="header-right">
+      <button class="mini-btn primary" id="powerBtn" title="Turn all LEDs and LCD on or off">ON</button>
       <div class="brt-control">
         <span>BRT</span>
         <input id="brightnessSlider" type="range" min="0" max="120" value="50" />
@@ -1341,8 +1342,19 @@
         txt.textContent = localDaemonOnline ? 'BLE Scan…' : 'Offline';
       }
 
+      const powerOn = appState.config.power !== false && (appState.rendered.brightness || 0) > 0;
+      const pBtn = document.getElementById('powerBtn');
+      pBtn.textContent = powerOn ? 'ON' : 'OFF';
+      pBtn.className = powerOn ? 'mini-btn primary' : 'mini-btn';
+
       const pg = appState.rendered.lcd_pages[selectedLcdSlot] || appState.rendered.lcd_pages[0];
-      if (pg) drawLcdTexture(pg.lines[0], pg.lines[1]);
+      if (!powerOn) {
+        lcdCtx.fillStyle = '#0e1116';
+        lcdCtx.fillRect(0, 0, 512, 176);
+        lcdTex.needsUpdate = true;
+      } else if (pg) {
+        drawLcdTexture(pg.lines[0], pg.lines[1]);
+      }
 
       const pomo = appState.pomodoro;
       if (pomo) {
@@ -1416,8 +1428,13 @@
       };
     });
 
+    document.getElementById('powerBtn').addEventListener('click', () => {
+      const nextPower = !(appState?.config?.power !== false);
+      postConfig({ power: nextPower });
+    });
     document.getElementById('brightnessSlider').addEventListener('change', (e) => {
-      postConfig({ brightness: parseInt(e.target.value, 10) });
+      const val = parseInt(e.target.value, 10);
+      postConfig({ brightness: val, power: val > 0 });
     });
     document.getElementById('reverseRings').addEventListener('change', (e) => {
       postConfig({ reverse_rings: e.target.checked });
