@@ -1,6 +1,29 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "cookies", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "8787", "--directory", "/Users/johannesnirschl/Documents/Personal/Website/cookies"], "port": 8787 }
+    {
+      "name": "cookies",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8787",
+        "--directory",
+        "/Users/johannesnirschl/Documents/Personal/Website/cookies"
+      ],
+      "port": 8787
+    },
+    {
+      "name": "site",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8000",
+        "--directory",
+        "/Users/johannesnirschl/Documents/Personal/Website/Untitled"
+      ],
+      "port": 8000
+    }
   ]
 }

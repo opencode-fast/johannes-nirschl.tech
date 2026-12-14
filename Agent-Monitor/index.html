@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>Desk Controller</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f4f0;
+      --stage: #e8e6df;
+      --surface: #ffffff;
+      --surface-muted: #eeece6;
+      --border: #d7d4cb;
+      --border-strong: #b9b5aa;
+      --ink: #1b1a18;
+      --ink-muted: #6c6860;
+      --accent: #e05522;
+      --accent-tint: #fdf1ec;
+      --ok: #267a4b;
+      --scrollbar-thumb: #c4c0b6;
+      --scrollbar-track: #eeece6;
+      accent-color: var(--accent);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    @supports not (scrollbar-color: auto) {
+      *::-webkit-scrollbar { width: 8px; height: 8px; }
+      *::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 4px; }
+      *::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Inter", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* --- Top Bar --- */
+    header {
+      height: 52px;
+      padding: 0 20px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      white-space: nowrap;
+    }
+    .brand-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .brand-model {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .presets {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .preset-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-muted);
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .preset-btn:hover {
+      color: var(--ink);
+      background: var(--surface-muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .brt-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    }
+    .brt-control input[type="range"] {
+      width: 78px;
+      cursor: pointer;
+    }
+
+    .ble-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+      padding-left: 12px;
+      border-left: 1px solid var(--border);
+    }
+    .ble-status.online { color: var(--ok); }
+    .ble-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* --- Main Workspace --- */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) 390px;
+      min-height: 0;
+    }
+
+    /* --- 3D Hardware Stage --- */
+    .viewport-wrap {
+      position: relative;
+      background: var(--stage);
+      overflow: hidden;
+    }
+    #canvas3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #canvas3d:active { cursor: grabbing; }
+    #canvas3d.hovering { cursor: pointer; }
+
+    .cam-controls {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      display: flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .cam-btn {
+      background: transparent;
+      border: 0;
+      border-right: 1px solid var(--border);
+      color: var(--ink-muted);
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .cam-btn:last-child { border-right: 0; }
+    .cam-btn:hover { color: var(--ink); background: var(--surface-muted); }
+
+    .stage-caption {
+      position: absolute;
+      bottom: 20px;
+      right: 18px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    #hoverTooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--ink);
+      color: #f5f4f0;
+      padding: 5px 9px;
+      border-radius: 5px;
+      font-size: 11px;
+      display: none;
+      z-index: 20;
+    }
+    #hoverTooltip .tt-sub {
+      color: #b7b3aa;
+      font-size: 10px;
+      margin-top: 1px;
+    }
+
+    /* --- Right Inspector --- */
+    .inspector {
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .part-selector {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-muted);
+    }
+    .part-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      padding: 6px 4px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+    }
+    .part-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+    .part-btn.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-tint);
+      font-weight: 600;
+    }
+
+    .insp-header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .insp-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .insp-sub {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .insp-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* LCD 5-page selector */
+    .lcd-slots {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .lcd-slot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-align: left;
+      color: var(--ink);
+    }
+    .lcd-slot:hover { border-color: var(--border-strong); }
+    .lcd-slot.active {
+      border-color: var(--accent);
+      background: var(--accent-tint);
+    }
+    .lcd-slot-num {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      min-width: 22px;
+    }
+    .lcd-slot.active .lcd-slot-num { color: var(--accent); }
+    .lcd-slot-preview {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.3;
+      color: var(--ink);
+      white-space: pre;
+    }
+
+    /* Pomodoro Strip */
+    .pomo-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pomo-time {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .pomo-label { font-size: 11px; color: var(--ink-muted); }
+    .pomo-btns { display: flex; gap: 5px; }
+    .mini-btn {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 4px 9px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--border-strong); }
+    .mini-btn.primary {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    /* Filter Tabs */
+    .cat-tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .cat-tab {
+      background: transparent;
+      border: 0;
+      color: var(--ink-muted);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .cat-tab:hover { color: var(--ink); }
+    .cat-tab.active {
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    /* Patch-bay Widget List */
+    .widget-list {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .widget-row {
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      padding: 9px 12px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .widget-row:last-child { border-bottom: 0; }
+    .widget-row:hover { background: var(--bg); }
+    .widget-row.assigned {
+      background: var(--accent-tint);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .wr-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .wr-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .wr-swatch {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .wr-live {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 175px;
+    }
+    .widget-row.assigned .wr-live { color: var(--accent); font-weight: 500; }
+    .wr-desc {
+      font-size: 11px;
+      color: var(--ink-muted);
+      padding-left: 14px;
+    }
+
+    /* Footer */
+    .insp-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .insp-footer label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .budget-input {
+      width: 56px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 4px;
+      padding: 2px 5px;
+      font-size: 11px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-name">Desk Controller</span>
+      <span class="brand-model">ESP32-C3 / 3×16 LED</span>
+    </div>
+
+    <div class="presets" id="presetBar"></div>
+
+    <div class="header-right">
+      <div class="brt-control">
+        <span>BRT</span>
+        <input id="brightnessSlider" type="range" min="0" max="120" value="50" />
+      </div>
+      <div class="ble-status" id="blePill">
+        <span class="ble-dot"></span>
+        <span id="bleText">BLE…</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="viewport-wrap">
+      <canvas id="canvas3d"></canvas>
+      <div class="cam-controls">
+        <button class="cam-btn" id="camFront">Front</button>
+        <button class="cam-btn" id="camIso">Angle</button>
+        <button class="cam-btn" id="camTop">Top</button>
+      </div>
+      <div class="stage-caption">Click any part on the model to assign · Drag to orbit</div>
+      <div id="hoverTooltip">
+        <div id="ttTitle"></div>
+        <div class="tt-sub" id="ttSub"></div>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <div class="part-selector" id="partSelector"></div>
+
+      <div class="insp-header">
+        <div class="insp-title" id="inspTitle">Ring 1 (Left)</div>
+        <div class="insp-sub" id="inspSub">16 LEDs · D0</div>
+      </div>
+
+      <div class="insp-body">
+        <div id="lcdSlotsWrap" style="display:none;">
+          <div class="lcd-slots" id="lcdSlots"></div>
+        </div>
+
+        <div class="pomo-box">
+          <div>
+            <div class="pomo-time" id="pomoTime">25:00</div>
+            <div class="pomo-label" id="pomoLabel">Pomodoro · Focus</div>
+          </div>
+          <div class="pomo-btns">
+            <button class="mini-btn primary" id="pomoToggle">Start</button>
+            <button class="mini-btn" id="pomoReset">Reset</button>
+            <button class="mini-btn" id="pomoSwitch">Break</button>
+          </div>
+        </div>
+
+        <div class="pomo-box">
+          <div>
+            <div class="pomo-time" id="speedValue">—</div>
+            <div class="pomo-label" id="speedLabel">Speedtest.net</div>
+          </div>
+          <div class="pomo-btns">
+            <button class="mini-btn primary" id="speedRunBtn">Run Test</button>
+          </div>
+        </div>
+
+        <div class="cat-tabs" id="catTabs">
+          <button class="cat-tab active" data-cat="All">All</button>
+          <button class="cat-tab" data-cat="Agentic Coding">Agents</button>
+          <button class="cat-tab" data-cat="System">System</button>
+          <button class="cat-tab" data-cat="Everyday">Everyday</button>
+        </div>
+
+        <div class="widget-list" id="widgetList"></div>
+      </div>
+
+      <div class="insp-footer">
+        <label>
+          <input type="checkbox" id="reverseRings" />
+          <span>Reverse ring order</span>
+        </label>
+        <label>
+          <span>Claude cap</span>
+          <input type="number" id="budgetInput" class="budget-input" min="50" max="5000" step="50" value="500" />
+          <span>k</span>
+        </label>
+      </div>
+    </aside>
+  </main>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+    const PARTS = {
+      ring1:   { id: 'ring1',   short: 'Ring L',  label: 'Ring 1 (Left)',   sub: '16 LEDs · D0',  kind: 'ring' },
+      ring2:   { id: 'ring2',   short: 'Ring C',  label: 'Ring 2 (Center)', sub: '16 LEDs · D0',  kind: 'ring' },
+      ring3:   { id: 'ring3',   short: 'Ring R',  label: 'Ring 3 (Right)',  sub: '16 LEDs · D0',  kind: 'ring' },
+      lcd:     { id: 'lcd',     short: 'LCD',     label: '16×2 LCD',        sub: '5 Pages · I2C', kind: 'lcd'  },
+      led1:    { id: 'led1',    short: 'LED 1',   label: 'LED Top',         sub: '5mm · D1',      kind: 'led'  },
+      led2:    { id: 'led2',    short: 'LED 2',   label: 'LED Bottom',      sub: '5mm · D2',      kind: 'led'  },
+      encoder: { id: 'encoder', short: 'Knob',    label: 'Rotary Knob',     sub: 'Menu · HW-040', kind: 'lcd'  },
+    };
+
+    let appState = null;
+    let selectedPart = 'ring1';
+    let selectedLcdSlot = 0;
+    let activeCategory = 'All';
+
+    // --- Three.js Studio Stage ---
+    const canvas = document.getElementById('canvas3d');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(34, 1, 1, 1000);
+    camera.position.set(52, 66, 225);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.target.set(0, 10, 0);
+    controls.minDistance = 95;
+    controls.maxDistance = 400;
+
+    // Natural studio lighting
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xc8c3b8, 0.95));
+
+    const keyLight = new THREE.DirectionalLight(0xfffdf8, 1.35);
+    keyLight.position.set(90, 190, 140);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.left = -130;
+    keyLight.shadow.camera.right = 130;
+    keyLight.shadow.camera.top = 130;
+    keyLight.shadow.camera.bottom = -130;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xeef2f7, 0.45);
+    fillLight.position.set(-130, 80, 90);
+    scene.add(fillLight);
+
+    // Subtle matte desk shadow plane
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(600, 600),
+      new THREE.ShadowMaterial({ opacity: 0.14 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -48;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Enclosure root group: STL (X=front, Y=right, Z=up) -> Three.js (X=right, Y=up, Z=front)
+    const enclosureGroup = new THREE.Group();
+    const stlToThree = new THREE.Matrix4().set(
+      0, 1, 0, 0,
+      0, 0, 1, 0,
+      1, 0, 0, 0,
+      0, 0, 0, 1
+    );
+    enclosureGroup.applyMatrix4(stlToThree);
+    enclosureGroup.position.set(0, -18, 18);
+    scene.add(enclosureGroup);
+
+    // Front face orientation basis (30 deg tilted back, normal = (0.866, 0, 0.5))
+    const frontBasisMat = new THREE.Matrix4().makeBasis(
+      new THREE.Vector3(0, 1, 0),
+      new THREE.Vector3(-0.5, 0, 0.8660254),
+      new THREE.Vector3(0.8660254, 0, 0.5)
+    );
+    const frontQuat = new THREE.Quaternion().setFromRotationMatrix(frontBasisMat);
+
+    // Load actual Body1.stl
+    const loader = new STLLoader();
+    loader.load('/Body1.stl', (geometry) => {
+      geometry.computeVertexNormals();
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: 0x2c2d30,
+        roughness: 0.62,
+        metalness: 0.08,
+      });
+      const bodyMesh = new THREE.Mesh(geometry, bodyMat);
+      bodyMesh.castShadow = true;
+      bodyMesh.receiveShadow = true;
+      enclosureGroup.add(bodyMesh);
+    });
+
+    // Clickables & selection outlines
+    const clickableMeshes = [];
+    const selectionHalos = {};
+    const ringLedMeshes = { ring1: [], ring2: [], ring3: [] };
+    const singleLedMats = {};
+
+    function registerClickable(mesh, partId) {
+      mesh.userData.partId = partId;
+      clickableMeshes.push(mesh);
+    }
+
+    // --- 3x 16-LED NeoPixel Rings (strictly inside 24.05mm cutouts -> zero clipping!) ---
+    const RING_CENTERS = [
+      { id: 'ring1', pos: [-19.90, -50.00, 40.47] },
+      { id: 'ring2', pos: [-19.90,   0.00, 40.47] },
+      { id: 'ring3', pos: [-19.90,  50.00, 40.47] },
+    ];
+
+    for (const rc of RING_CENTERS) {
+      const grp = new THREE.Group();
+      grp.position.set(...rc.pos);
+      grp.quaternion.copy(frontQuat);
+
+      // Recessed dark PCB ring (r=15.6..22.8, strictly smaller than 24.05mm cutout)
+      const pcb = new THREE.Mesh(
+        new THREE.RingGeometry(15.6, 22.8, 48),
+        new THREE.MeshStandardMaterial({ color: 0x141518, roughness: 0.75, side: THREE.DoubleSide })
+      );
+      pcb.position.z = -0.35;
+      grp.add(pcb);
+
+      // Click hit target (strictly 23.6mm so adjacent hit discs never overlap)
+      const hit = new THREE.Mesh(
+        new THREE.CircleGeometry(23.6, 32),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hit.position.z = 0.8;
+      registerClickable(hit, rc.id);
+      grp.add(hit);
+
+      // Selection ring strictly INSIDE cutout rim (22.9..23.75mm -> 2.5mm gap between neighbors!)
+      const halo = new THREE.Mesh(
+        new THREE.RingGeometry(22.9, 23.75, 48),
+        new THREE.MeshBasicMaterial({ color: 0xe05522, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+      );
+      halo.position.z = 0.35;
+      selectionHalos[rc.id] = halo;
+      grp.add(halo);
+
+      // 16 LEDs cleanly inside PCB at r = 19.2mm
+      for (let i = 0; i < 16; i++) {
+        const angle = Math.PI / 2 - (i / 16) * Math.PI * 2;
+        const r = 19.2;
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0x1c1e22,
+          emissive: 0x000000,
+          emissiveIntensity: 1.0,
+          roughness: 0.3,
+        });
+        const led = new THREE.Mesh(new THREE.SphereGeometry(1.9, 14, 14), mat);
+        led.position.set(Math.cos(angle) * r, Math.sin(angle) * r, 0.45);
+        led.scale.set(1, 1, 0.5);
+        registerClickable(led, rc.id);
+        grp.add(led);
+        ringLedMeshes[rc.id].push(mat);
+      }
+
+      enclosureGroup.add(grp);
+    }
+
+    // --- 16x2 I2C LCD (71.5 x 24.4mm cutout at 2.60, 0.00, 1.50) ---
+    const lcdCanvas = document.createElement('canvas');
+    lcdCanvas.width = 512;
+    lcdCanvas.height = 176;
+    const lcdCtx = lcdCanvas.getContext('2d');
+    const lcdTex = new THREE.CanvasTexture(lcdCanvas);
+    lcdTex.colorSpace = THREE.SRGBColorSpace;
+
+    function drawLcdTexture(line0, line1) {
+      lcdCtx.fillStyle = '#0d447a';
+      lcdCtx.fillRect(0, 0, 512, 176);
+      lcdCtx.fillStyle = 'rgba(0, 15, 38, 0.28)';
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 16; c++) {
+          lcdCtx.fillRect(18 + c * 29.8, 22 + r * 72, 24, 56);
+        }
+      }
+      lcdCtx.font = '700 40px ui-monospace, "SF Mono", Menlo, monospace';
+      lcdCtx.fillStyle = '#e5f5ff';
+      const drawRow = (str, y) => {
+        const s = (str || '').padEnd(16, ' ').slice(0, 16);
+        for (let c = 0; c < 16; c++) {
+          lcdCtx.fillText(s[c], 19 + c * 29.8, y);
+        }
+      };
+      drawRow(line0, 65);
+      drawRow(line1, 137);
+      lcdTex.needsUpdate = true;
+    }
+    drawLcdTexture('DESK CONTROLLER ', 'Loading...      ');
+
+    const lcdGrp = new THREE.Group();
+    lcdGrp.position.set(2.60, 0.00, 1.50);
+    lcdGrp.quaternion.copy(frontQuat);
+
+    const lcdScreen = new THREE.Mesh(
+      new THREE.PlaneGeometry(70.6, 23.6),
+      new THREE.MeshBasicMaterial({ map: lcdTex })
+    );
+    lcdScreen.position.z = 0.15;
+    registerClickable(lcdScreen, 'lcd');
+    lcdGrp.add(lcdScreen);
+
+    // Crisp non-clipping inner border halo
+    const lcdHaloShape = new THREE.Shape();
+    const hw = 35.6, hh = 12.1, iw = 34.7, ih = 11.2;
+    lcdHaloShape.moveTo(-hw, -hh); lcdHaloShape.lineTo(hw, -hh); lcdHaloShape.lineTo(hw, hh); lcdHaloShape.lineTo(-hw, hh); lcdHaloShape.closePath();
+    const lcdHole = new THREE.Path();
+    lcdHole.moveTo(-iw, -ih); lcdHole.lineTo(iw, -ih); lcdHole.lineTo(iw, ih); lcdHole.lineTo(-iw, ih); lcdHole.closePath();
+    lcdHaloShape.holes.push(lcdHole);
+    const lcdHalo = new THREE.Mesh(
+      new THREE.ShapeGeometry(lcdHaloShape),
+      new THREE.MeshBasicMaterial({ color: 0xe05522, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+    );
+    lcdHalo.position.z = 0.35;
+    selectionHalos['lcd'] = lcdHalo;
+    lcdGrp.add(lcdHalo);
+    enclosureGroup.add(lcdGrp);
+
+    // --- 2x Single 5mm LEDs ---
+    const SINGLE_LEDS = [
+      { id: 'led1', pos: [0.10, -45.75,  5.83] },
+      { id: 'led2', pos: [5.10, -45.75, -2.83] },
+    ];
+    for (const sl of SINGLE_LEDS) {
+      const grp = new THREE.Group();
+      grp.position.set(...sl.pos);
+      grp.quaternion.copy(frontQuat);
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0x3a3d45,
+        emissive: 0x000000,
+        emissiveIntensity: 0,
+        roughness: 0.25,
+      });
+      singleLedMats[sl.id] = mat;
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(2.35, 16, 16), mat);
+      dome.position.z = 1.0;
+      registerClickable(dome, sl.id);
+      grp.add(dome);
+
+      const hit = new THREE.Mesh(
+        new THREE.CircleGeometry(4.2, 18),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hit.position.z = 1.6;
+      registerClickable(hit, sl.id);
+      grp.add(hit);
+
+      const halo = new THREE.Mesh(
+        new THREE.RingGeometry(2.8, 3.6, 28),
+        new THREE.MeshBasicMaterial({ color: 0xe05522, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+      );
+      halo.position.z = 0.3;
+      selectionHalos[sl.id] = halo;
+      grp.add(halo);
+
+      enclosureGroup.add(grp);
+    }
+
+    // --- HW-040 Rotary Encoder Knob ---
+    const encGrp = new THREE.Group();
+    encGrp.position.set(2.60, 50.75, 1.50);
+    encGrp.quaternion.copy(frontQuat);
+
+    const knob = new THREE.Mesh(
+      new THREE.CylinderGeometry(7.8, 8.2, 11, 32),
+      new THREE.MeshStandardMaterial({ color: 0x45474d, metalness: 0.55, roughness: 0.35 })
+    );
+    knob.rotation.x = Math.PI / 2;
+    knob.position.z = 5.5;
+    knob.castShadow = true;
+    registerClickable(knob, 'encoder');
+    encGrp.add(knob);
+
+    const knobCap = new THREE.Mesh(
+      new THREE.CircleGeometry(6.8, 32),
+      new THREE.MeshStandardMaterial({ color: 0x26282c, metalness: 0.65, roughness: 0.28 })
+    );
+    knobCap.position.z = 11.1;
+    registerClickable(knobCap, 'encoder');
+    encGrp.add(knobCap);
+
+    const encHalo = new THREE.Mesh(
+      new THREE.RingGeometry(8.5, 9.5, 36),
+      new THREE.MeshBasicMaterial({ color: 0xe05522, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+    );
+    encHalo.position.z = 0.35;
+    selectionHalos['encoder'] = encHalo;
+    encGrp.add(encHalo);
+    enclosureGroup.add(encGrp);
+
+    // --- Raycasting ---
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const tooltip = document.getElementById('hoverTooltip');
+    const ttTitle = document.getElementById('ttTitle');
+    const ttSub = document.getElementById('ttSub');
+    let hoveredPart = null;
+    let pointerDownPos = { x: 0, y: 0 };
+
+    function updatePointer(e) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      updatePointer(e);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hits.length > 0) {
+        const pid = hits[0].object.userData.partId;
+        hoveredPart = pid;
+        canvas.classList.add('hovering');
+        const info = PARTS[pid];
+        const assignedName = getAssignedWidgetName(pid);
+        ttTitle.textContent = info.label;
+        ttSub.textContent = assignedName ? assignedName : info.sub;
+        const rect = canvas.getBoundingClientRect();
+        tooltip.style.left = `${e.clientX - rect.left + 12}px`;
+        tooltip.style.top = `${e.clientY - rect.top + 12}px`;
+        tooltip.style.display = 'block';
+      } else {
+        hoveredPart = null;
+        canvas.classList.remove('hovering');
+        tooltip.style.display = 'none';
+      }
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) < 6 && hoveredPart) {
+        selectPart(hoveredPart);
+      }
+    });
+
+    document.getElementById('camFront').onclick = () => { camera.position.set(0, 48, 225); controls.target.set(0, 10, 0); };
+    document.getElementById('camIso').onclick   = () => { camera.position.set(78, 84, 200); controls.target.set(0, 10, 0); };
+    document.getElementById('camTop').onclick   = () => { camera.position.set(0, 220, 72); controls.target.set(0, 8, 0); };
+
+    // --- Live LED Animation ---
+    function hslToRgb(h, s, l) {
+      const c = (1 - Math.abs(2 * l - 1)) * s;
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      const m = l - c / 2;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) { r = c; g = x; }
+      else if (h < 120) { r = x; g = c; }
+      else if (h < 180) { g = c; b = x; }
+      else if (h < 240) { g = x; b = c; }
+      else if (h < 300) { r = x; b = c; }
+      else { r = c; b = x; }
+      return [r + m, g + m, b + m];
+    }
+
+    function animate3DRing(ringId, spec, nowMs, brtScale) {
+      const mats = ringLedMeshes[ringId];
+      if (!mats || !spec) return;
+      const { mode, val, rgb } = spec;
+      const [cr, cg, cb] = rgb.map(v => v / 255);
+
+      for (let i = 0; i < 16; i++) {
+        let r = 0, g = 0, b = 0;
+        if (brtScale <= 0.01 || mode === 0) {
+          r = g = b = 0;
+        } else if (mode === 1) {
+          const speed = Math.max(35, val || 65);
+          const head = Math.floor(nowMs / speed) % 16;
+          const dist = (head - i + 16) % 16;
+          if (dist < 7) {
+            const s = Math.pow(1 - dist / 7, 2);
+            r = cr * s; g = cg * s; b = cb * s;
+          }
+        } else if (mode === 2) {
+          const lit = val > 0 ? Math.max(1, Math.round((val * 16) / 100)) : 0;
+          if (i < lit) {
+            if (rgb[0] === 0 && rgb[1] === 0 && rgb[2] === 0) {
+              if (i < 8)      { r = 0; g = 0.85; b = 0.25; }
+              else if (i < 13){ r = 1; g = 0.62; b = 0; }
+              else            { r = 0.95; g = 0.14; b = 0.14; }
+            } else {
+              r = cr; g = cg; b = cb;
+            }
+          }
+        } else if (mode === 3) {
+          const period = Math.max(250, (val || 60) * 10);
+          const lvl = 0.22 + 0.78 * (0.5 + 0.5 * Math.sin(nowMs / period));
+          r = cr * lvl; g = cg * lvl; b = cb * lvl;
+        } else if (mode === 4) {
+          const hand = (val || 0) % 16;
+          if (i === hand) { r = cr; g = cg; b = cb; }
+          else if (i % 4 === 0) { r = cr * 0.22; g = cg * 0.22; b = cb * 0.22; }
+        } else if (mode === 5) {
+          const hue = ((nowMs * 0.08) + i * (360 / 16)) % 360;
+          [r, g, b] = hslToRgb(hue, 0.95, 0.5);
+        } else if (mode === 6) {
+          if (i < Math.min(16, val || 0)) { r = cr; g = cg; b = cb; }
+        }
+
+        const m = mats[i];
+        const litUp = Math.max(r, g, b) > 0.02;
+        m.emissive.setRGB(r, g, b);
+        m.emissiveIntensity = litUp ? (0.9 + brtScale * 1.1) : 0;
+        m.color.setRGB(litUp ? r : 0.14, litUp ? g : 0.15, litUp ? b : 0.17);
+      }
+    }
+
+    function animateSingleLed(id, mode, nowMs, brtScale) {
+      const m = singleLedMats[id];
+      if (!m) return;
+      const on = brtScale > 0.01 && (mode === 1 || (mode === 2 && Math.floor(nowMs / 450) % 2 === 0));
+      if (on) {
+        const hue = ((nowMs * 0.09) + (id === 'led2' ? 180 : 0)) % 360;
+        const [r, g, b] = hslToRgb(hue, 0.9, 0.55);
+        m.emissive.setRGB(r, g, b);
+        m.emissiveIntensity = 1.4;
+        m.color.setRGB(r, g, b);
+      } else {
+        m.emissive.setRGB(0, 0, 0);
+        m.emissiveIntensity = 0;
+        m.color.setRGB(0.28, 0.29, 0.32);
+      }
+    }
+
+    function resize() {
+      const wrap = canvas.parentElement;
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      camera.aspect = w / Math.max(1, h);
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function renderLoop(nowMs) {
+      requestAnimationFrame(renderLoop);
+      controls.update();
+
+      for (const [pid, halo] of Object.entries(selectionHalos)) {
+        const isSel = pid === selectedPart || (selectedPart === 'encoder' && pid === 'lcd');
+        const isHov = pid === hoveredPart;
+        halo.material.opacity = isSel ? 0.95 : (isHov ? 0.45 : 0);
+      }
+
+      if (appState?.rendered) {
+        const brtScale = (appState.rendered.brightness || 0) / 100;
+        animate3DRing('ring1', appState.rendered.ring1, nowMs, brtScale);
+        animate3DRing('ring2', appState.rendered.ring2, nowMs, brtScale);
+        animate3DRing('ring3', appState.rendered.ring3, nowMs, brtScale);
+        animateSingleLed('led1', appState.rendered.led1, nowMs, brtScale);
+        animateSingleLed('led2', appState.rendered.led2, nowMs, brtScale);
+      }
+
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(renderLoop);
+
+    // --- UI ---
+    function getAssignedWidgetId(partId) {
+      if (!appState) return null;
+      if (partId === 'lcd' || partId === 'encoder') return appState.config.lcd_pages[selectedLcdSlot];
+      return appState.config[partId];
+    }
+
+    function getAssignedWidgetName(partId) {
+      const wid = getAssignedWidgetId(partId);
+      return (wid && appState?.widgets?.[wid]?.name) || '';
+    }
+
+    function selectPart(partId) {
+      selectedPart = partId;
+      renderPartSelector();
+      renderInspector();
+    }
+
+    function renderPartSelector() {
+      const el = document.getElementById('partSelector');
+      el.innerHTML = '';
+      for (const p of Object.values(PARTS)) {
+        const btn = document.createElement('button');
+        btn.className = `part-btn ${p.id === selectedPart ? 'active' : ''}`;
+        btn.textContent = p.short;
+        btn.onclick = () => selectPart(p.id);
+        el.appendChild(btn);
+      }
+    }
+
+    function renderPresets() {
+      if (!appState) return;
+      const bar = document.getElementById('presetBar');
+      bar.innerHTML = '';
+      for (const [id, p] of Object.entries(appState.presets)) {
+        const btn = document.createElement('button');
+        btn.className = 'preset-btn';
+        btn.title = p.description;
+        btn.textContent = p.name;
+        btn.onclick = () => postConfig({ preset: id });
+        bar.appendChild(btn);
+      }
+    }
+
+    function renderInspector() {
+      if (!appState) return;
+      const info = PARTS[selectedPart];
+      document.getElementById('inspTitle').textContent = info.label;
+      document.getElementById('inspSub').textContent = info.sub;
+
+      const lcdWrap = document.getElementById('lcdSlotsWrap');
+      if (info.kind === 'lcd') {
+        lcdWrap.style.display = 'block';
+        const slotsEl = document.getElementById('lcdSlots');
+        slotsEl.innerHTML = '';
+        appState.rendered.lcd_pages.forEach((pg, idx) => {
+          const btn = document.createElement('button');
+          btn.className = `lcd-slot ${idx === selectedLcdSlot ? 'active' : ''}`;
+          btn.innerHTML = `
+            <span class="lcd-slot-num">P${idx + 1}</span>
+            <span class="lcd-slot-preview">${pg.lines[0]}\n${pg.lines[1]}</span>
+          `;
+          btn.onclick = () => {
+            selectedLcdSlot = idx;
+            drawLcdTexture(pg.lines[0], pg.lines[1]);
+            renderInspector();
+          };
+          slotsEl.appendChild(btn);
+        });
+      } else {
+        lcdWrap.style.display = 'none';
+      }
+
+      const list = document.getElementById('widgetList');
+      const assignedId = getAssignedWidgetId(selectedPart);
+      list.innerHTML = '';
+
+      for (const w of Object.values(appState.widgets)) {
+        if (activeCategory !== 'All' && w.category !== activeCategory) continue;
+        const row = document.createElement('button');
+        row.className = `widget-row ${w.id === assignedId ? 'assigned' : ''}`;
+        const [r, g, b] = w.ring.rgb;
+        const swatch = (r === 0 && g === 0 && b === 0) ? '#267a4b' : `rgb(${r},${g},${b})`;
+        row.innerHTML = `
+          <div class="wr-top">
+            <span class="wr-name"><span class="wr-swatch" style="background:${swatch}"></span>${w.name}</span>
+            <span class="wr-live">${w.summary}</span>
+          </div>
+          <div class="wr-desc">${w.description}</div>
+        `;
+        row.onclick = () => assignWidget(w.id);
+        list.appendChild(row);
+      }
+    }
+
+    async function assignWidget(widgetId) {
+      if (!appState) return;
+      if (selectedPart === 'lcd' || selectedPart === 'encoder') {
+        const pages = [...appState.config.lcd_pages];
+        pages[selectedLcdSlot] = widgetId;
+        await postConfig({ lcd_pages: pages });
+      } else {
+        await postConfig({ [selectedPart]: widgetId });
+      }
+    }
+
+    async function postConfig(patch) {
+      const res = await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch),
+      });
+      if (res.ok) {
+        appState = await res.json();
+        syncUI();
+      }
+    }
+
+    function syncUI() {
+      if (!appState) return;
+      const pill = document.getElementById('blePill');
+      const txt = document.getElementById('bleText');
+      if (appState.ble?.connected) {
+        pill.classList.add('online');
+        txt.textContent = appState.ble.rssi ? `BLE ${appState.ble.rssi} dBm` : 'BLE OK';
+      } else {
+        pill.classList.remove('online');
+        txt.textContent = 'BLE Scan…';
+      }
+
+      const pg = appState.rendered.lcd_pages[selectedLcdSlot] || appState.rendered.lcd_pages[0];
+      if (pg) drawLcdTexture(pg.lines[0], pg.lines[1]);
+
+      const pomo = appState.pomodoro;
+      if (pomo) {
+        const rem = Math.max(0, Math.round(pomo.remaining));
+        const mm = String(Math.floor(rem / 60)).padStart(2, '0');
+        const ss = String(rem % 60).padStart(2, '0');
+        document.getElementById('pomoTime').textContent = `${mm}:${ss}`;
+        document.getElementById('pomoLabel').textContent =
+          `Pomodoro · ${pomo.mode === 'work' ? 'Focus' : 'Break'} (${pomo.sessions_done} done)`;
+        document.getElementById('pomoToggle').textContent = pomo.running ? 'Pause' : 'Start';
+        document.getElementById('pomoSwitch').textContent = pomo.mode === 'work' ? 'Break' : 'Focus';
+      }
+
+      const spd = appState.speedtest;
+      if (spd) {
+        const btn = document.getElementById('speedRunBtn');
+        if (spd.running) {
+          document.getElementById('speedValue').textContent = 'Testing…';
+          document.getElementById('speedLabel').textContent = 'Speedtest.net running';
+          btn.disabled = true;
+          btn.textContent = 'Running…';
+        } else {
+          btn.disabled = false;
+          btn.textContent = 'Run Test';
+          if (spd.last_run > 0) {
+            document.getElementById('speedValue').textContent = `↓${Math.round(spd.dl_mbps)}M  ↑${Math.round(spd.ul_mbps)}M`;
+            document.getElementById('speedLabel').textContent =
+              `${spd.source || 'speedtest.net'} · ${Math.round(spd.ping_ms)} ms`;
+          } else {
+            document.getElementById('speedValue').textContent = '—';
+            document.getElementById('speedLabel').textContent = spd.error || 'Speedtest.net';
+          }
+        }
+      }
+
+      const brt = document.getElementById('brightnessSlider');
+      if (document.activeElement !== brt) brt.value = appState.config.brightness;
+      document.getElementById('reverseRings').checked = !!appState.config.reverse_rings;
+      const bud = document.getElementById('budgetInput');
+      if (document.activeElement !== bud) bud.value = appState.config.claude_budget_k || 500;
+
+      renderInspector();
+    }
+
+    async function pollState() {
+      try {
+        const res = await fetch('/api/state');
+        if (res.ok) {
+          const first = !appState;
+          appState = await res.json();
+          if (first) { renderPresets(); renderPartSelector(); }
+          syncUI();
+        }
+      } catch (_) {}
+    }
+
+    document.querySelectorAll('.cat-tab').forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeCategory = tab.dataset.cat;
+        renderInspector();
+      };
+    });
+
+    document.getElementById('brightnessSlider').addEventListener('change', (e) => {
+      postConfig({ brightness: parseInt(e.target.value, 10) });
+    });
+    document.getElementById('reverseRings').addEventListener('change', (e) => {
+      postConfig({ reverse_rings: e.target.checked });
+    });
+    document.getElementById('budgetInput').addEventListener('change', (e) => {
+      postConfig({ claude_budget_k: Math.max(50, parseInt(e.target.value, 10) || 500) });
+    });
+
+    const pomoCmd = (action) => fetch('/api/pomodoro', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action }),
+    }).then(() => pollState());
+
+    document.getElementById('pomoToggle').onclick = () => pomoCmd('toggle');
+    document.getElementById('pomoReset').onclick  = () => pomoCmd('reset');
+    document.getElementById('pomoSwitch').onclick = () => pomoCmd('switch');
+    document.getElementById('speedRunBtn').onclick = () => fetch('/api/speedtest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    }).then(() => pollState());
+
+    pollState();
+    setInterval(pollState, 1200);
+  </script>
+</body>
+</html>
