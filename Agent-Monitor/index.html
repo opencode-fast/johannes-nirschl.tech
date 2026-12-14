@@ -655,9 +655,14 @@
     );
     const frontQuat = new THREE.Quaternion().setFromRotationMatrix(frontBasisMat);
 
-    // Load actual Body1.stl
+    // Auto-detect API base: local server when on localhost, Mac daemon when hosted on your website
+    const API_BASE = (location.hostname === '127.0.0.1' || location.hostname === 'localhost')
+      ? ''
+      : 'http://127.0.0.1:8765';
+
+    // Load actual Body1.stl (relative path so subfolders like /Agent-Monitor/ work)
     const loader = new STLLoader();
-    loader.load('/Body1.stl', (geometry) => {
+    loader.load('./Body1.stl', (geometry) => {
       geometry.computeVertexNormals();
       const bodyMat = new THREE.MeshStandardMaterial({
         color: 0x2c2d30,
@@ -1148,7 +1153,7 @@
     }
 
     async function postConfig(patch) {
-      const res = await fetch('/api/config', {
+      const res = await fetch(`${API_BASE}/api/config`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(patch),
@@ -1219,7 +1224,7 @@
 
     async function pollState() {
       try {
-        const res = await fetch('/api/state');
+        const res = await fetch(`${API_BASE}/api/state`);
         if (res.ok) {
           const first = !appState;
           appState = await res.json();
@@ -1248,7 +1253,7 @@
       postConfig({ claude_budget_k: Math.max(50, parseInt(e.target.value, 10) || 500) });
     });
 
-    const pomoCmd = (action) => fetch('/api/pomodoro', {
+    const pomoCmd = (action) => fetch(`${API_BASE}/api/pomodoro`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action }),
@@ -1257,7 +1262,7 @@
     document.getElementById('pomoToggle').onclick = () => pomoCmd('toggle');
     document.getElementById('pomoReset').onclick  = () => pomoCmd('reset');
     document.getElementById('pomoSwitch').onclick = () => pomoCmd('switch');
-    document.getElementById('speedRunBtn').onclick = () => fetch('/api/speedtest', {
+    document.getElementById('speedRunBtn').onclick = () => fetch(`${API_BASE}/api/speedtest`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: '{}',
