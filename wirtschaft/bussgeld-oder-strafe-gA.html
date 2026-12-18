@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bußgeld oder Strafe?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sachlich-juristisch, aktivierend; Oberstufe, Sie-Form
+   IDEA: die Sanktionsskala – von Verwarnungsgeld bis lebenslang
+   PICTURE: große Skala mit drei Zonen (Ordnungswidrigkeit, Vergehen, Verbrechen); ein Zeiger springt zu jedem Fall
+   COLOUR and TYPE: Weinrot als Leitfarbe wie in der Vorgängereinheit; Bernstein, Orange, Weinrot für die drei Zonen; Source Serif 4 + Libre Franklin
+   LAYOUT: Kopfband mit Skala, Reiter für Start, vier Stationen, Ziel; eine Station pro Ansicht */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14161b);--ink:light-dark(#1b1f27,#eceef2);--muted:light-dark(#596070,#a5abb8);
+--line:light-dark(#e2e4ea,#2d313b);--card:light-dark(#f5f5f7,#1c1f27);--wine:light-dark(#7b1f3c,#c75b7d);
+--head:light-dark(#f6eef1,#22161b);--owi:light-dark(#c98a00,#f0b440);--verg:light-dark(#d4572a,#ff8a5c);--verb:light-dark(#7b1f3c,#d4668a);
+--ok:light-dark(#1a7f45,#4cc47e);--bad:light-dark(#b8322a,#ff7a6e);--tint:light-dark(#fff3df,#3a2c12);--tint2:light-dark(#f6eef1,#2a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.4vw,52px);color:var(--wine)}h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}h3{font-size:21px;margin-bottom:6px}
+a{color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header.band{background:var(--head);padding-bottom:16px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center}
+.hero p{max-width:52ch;margin:14px 0 0}
+.kicker{font-size:14px;color:var(--muted);margin:0 0 10px}
+.fig{position:relative;aspect-ratio:520/210;width:100%}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#mark{transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.cap{text-align:center;font-size:14px;color:var(--muted);margin:2px 0 0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav button{flex:none;font:600 15px "Libre Franklin",sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+nav button[aria-current=true]{background:var(--wine);border-color:var(--wine);color:#fff}
+nav button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-left:8px;vertical-align:middle}
+nav button .dot.done{background:var(--ok)}
+section.view{display:none}section.view.on{display:block}
+.lead{color:var(--muted);max-width:70ch;margin:6px 0 18px}
+.time{display:inline-block;font-size:14px;font-weight:600;color:var(--wine);margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.task{background:var(--tint);border-color:transparent}
+.task ol{margin:6px 0 0;padding-left:22px}.task li{margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip,.btn{font:600 15px "Libre Franklin",sans-serif;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 14px;cursor:pointer;text-align:left}
+.chip[aria-pressed=true]{border-color:var(--wine);background:var(--wine);color:#fff}
+.chip.c-owi[aria-pressed=true]{background:var(--owi);border-color:var(--owi);color:#1b1f27}
+.chip.c-verg[aria-pressed=true]{background:var(--verg);border-color:var(--verg);color:#fff}
+.chip.c-verb[aria-pressed=true]{background:var(--verb);border-color:var(--verb);color:#fff}
+.btn{background:var(--wine);border-color:var(--wine);color:#fff}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--owi);outline-offset:2px}
+select,input[type=text],input[type=number],textarea{font:16px "Libre Franklin",sans-serif;width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:92px;resize:vertical}
+label.l{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+.fb{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:15.5px}
+.fb b.ok{color:var(--ok)}.fb b.bad{color:var(--bad)}
+.small{font-size:14px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .chips{margin:0;justify-content:flex-end}
+@media(max-width:640px){.item{grid-template-columns:1fr}.item .chips{justify-content:flex-start}}
+.tick{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);margin-bottom:8px;cursor:pointer;min-height:44px}
+.tick input{width:22px;height:22px;margin-top:2px;accent-color:var(--wine);flex:none}
+.res{padding:10px 12px;border-radius:10px;margin-bottom:8px;border:1px solid var(--line);background:var(--bg)}
+.res b{display:block}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px}
+.t-owi{background:var(--owi);color:#1b1f27}.t-verg{background:var(--verg);color:#fff}.t-verb{background:var(--verb);color:#fff}.t-none{background:var(--line);color:var(--ink)}
+.verdict{font-family:"Source Serif 4",serif;font-size:22px;margin:4px 0 10px}
+.ladder{display:grid;gap:8px}
+.rung{display:flex;gap:12px;align-items:center;min-height:52px}
+.rung .n{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--line);color:var(--ink)}
+.rung.set .n{background:var(--wine);color:#fff}
+.info{margin-top:12px;padding:14px;border-radius:10px;background:var(--tint2)}
+.info h4{margin:0 0 4px;font-size:15px}
+.news{border-left:0;background:var(--tint2);border-radius:12px;padding:14px}
+.merk{border:2px solid var(--wine);border-radius:14px;padding:18px}
+.book{border:1.5px solid var(--wine);background:var(--bg)}
+.book .bh{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.book .bh h3{display:flex;align-items:center;gap:10px;margin:0}
+.brow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.brow:first-of-type{border-top:0}
+.pg{font:700 14px "Libre Franklin";background:var(--wine);color:#fff;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.brow .m{font-weight:700}.brow .q{font-size:15px;color:var(--muted);margin-top:2px}
+.brow .chip{font-size:14px;padding:8px 12px;min-width:92px;text-align:center}
+.brow .chip[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+@media(max-width:640px){.brow{grid-template-columns:auto minmax(0,1fr)}.brow .chip{grid-column:2;justify-self:start}}
+.score{font:700 15px "Libre Franklin";color:var(--wine)}
+.range{width:100%;accent-color:var(--wine);height:44px}
+.scale{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted)}
+.src{font-size:14px;color:var(--muted)}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.cmp div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.cmp b{display:block;font-size:28px;font-family:"Source Serif 4",serif}
+footer{color:var(--muted);font-size:14px}
+.schema{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.stage{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.stage h4{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px;font-family:"Source Serif 4",Georgia,serif}
+.sn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--wine);color:#fff;font:700 14px "Libre Franklin",sans-serif}
+.tb2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.def{font-size:14px;color:var(--ink);margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--tint2)}
+.def:empty{display:none}
+.smgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:6px}
+@media(max-width:760px){.schema,.tb2{grid-template-columns:1fr}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#mark{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap hero">
+  <div>
+   <p class="kicker">Wirtschaft und Recht 13 (gA) · Lernbereich 1.2 Strafrecht · Doppelstunde 1</p>
+   <h1>Bußgeld oder Strafe?</h1>
+   <p>Nicht jedes verbotene Verhalten ist eine Straftat. Sie finden heraus, wo die Grenze verläuft, welche Folgen drohen – und warum der Gesetzgeber sie gerade dort zieht. Der Zeiger auf der Skala zeigt bei jedem Fall, wie schwer der Staat reagiert.</p>
+  </div>
+  <div>
+   <div class="fig" aria-label="Sanktionsskala von Ordnungswidrigkeit über Vergehen bis Verbrechen">
+    <svg viewBox="0 0 520 210" role="img" aria-hidden="true" font-family="Libre Franklin,sans-serif">
+     <text x="30" y="30" font-size="15" font-weight="700" fill="var(--owi)">Ordnungswidrigkeit</text>
+     <text x="207" y="30" font-size="15" font-weight="700" fill="var(--verg)">Vergehen</text>
+     <text x="490" y="30" font-size="15" font-weight="700" fill="var(--verb)" text-anchor="end">Verbrechen</text>
+     <text x="30" y="48" font-size="12" fill="var(--muted)">OWiG</text>
+     <text x="207" y="48" font-size="12" fill="var(--muted)">StGB</text>
+     <text x="490" y="48" font-size="12" fill="var(--muted)" text-anchor="end">StGB, ab 1 Jahr</text>
+     <rect x="30" y="104" width="185" height="26" rx="13" fill="var(--owi)"/>
+     <rect x="203" y="104" width="175" height="26" fill="var(--verg)"/>
+     <rect x="370" y="104" width="120" height="26" rx="13" fill="var(--verb)"/>
+     <rect x="371" y="104" width="14" height="26" fill="var(--verb)"/>
+     <line x1="203" y1="98" x2="203" y2="136" stroke="var(--bg)" stroke-width="3"/>
+     <line x1="371" y1="98" x2="371" y2="136" stroke="var(--bg)" stroke-width="3"/>
+     <g font-size="12" fill="var(--muted)">
+      <text x="34" y="156">Verwarnungs-</text><text x="34" y="171">geld, Bußgeld</text>
+      <text x="207" y="156">Geldstrafe,</text><text x="207" y="171">Freiheitsstrafe</text>
+      <text x="375" y="156">Freiheitsstrafe</text><text x="375" y="171">bis lebenslang</text>
+     </g>
+     <g id="mark" style="transform:translateX(230px)">
+      <path d="M0 98 L-10 80 L10 80 Z" fill="var(--ink)"/>
+      <rect x="-60" y="56" width="120" height="24" rx="12" fill="var(--ink)"/>
+      <text id="marklbl" x="0" y="72" font-size="13" font-weight="700" fill="var(--bg)" text-anchor="middle">Ihr Fall?</text>
+     </g>
+    </svg>
+   </div>
+   <p class="cap" id="cap">Der Zeiger springt zu jedem Fall, den Sie bearbeiten.</p>
+  </div>
+ </div>
+</header>
+
+<nav aria-label="Stationen"><div class="wrap" id="tabs"></div></nav>
+
+<main class="band"><div class="wrap">
+
+<section class="view" id="v-start">
+ <span class="time">ca. 10 Minuten · Einzelarbeit · Buch S. 84 f.</span>
+ <h2>Start: Strafe als letztes Mittel</h2>
+ <p class="lead">Bevor es um Bußgeld und Strafe geht: Wie tief greift eine Strafe in ein Leben ein? Arbeiten Sie die Auftaktseiten im Buch durch und beurteilen Sie danach acht Fälle aus dem Bauch heraus. Die fett gedruckten Operatoren erklärt Ihr Buch auf S. 214 f.</p>
+ <div class="card book" id="book-start"></div>
+ <div class="card">
+  <label class="l" for="ultima"><b>Erläutern</b> Sie, warum das Buch die Strafe als „letztes Mittel“ des Rechtsstaates bezeichnet (S. 85).</label>
+  <textarea id="ultima"></textarea>
+  <div class="row" style="justify-content:flex-start"><button class="btn ghost" id="chk-ultima">Antwort prüfen</button></div>
+  <div id="ultimafb"></div>
+ </div>
+ <div class="card">
+  <h3>Ihr Bauchgefühl</h3>
+  <p class="small" style="margin:4px 0 0"><b>Beurteilen</b> Sie spontan und ohne nachzuschlagen, ob jeweils nur eine Ordnungswidrigkeit oder schon eine Straftat vorliegt. Die Auflösung folgt am Ziel.</p>
+  <div id="gut" style="margin-top:10px"></div>
+  <label class="l" for="why"><b>Nennen</b> Sie ein Merkmal, das Ihrer Vermutung nach eine Ordnungswidrigkeit von einer Straftat unterscheidet. Ein Satz genügt.</label>
+  <input type="text" id="why" autocomplete="off">
+  <div class="row" style="justify-content:flex-start"><button class="btn ghost" id="chk-why">Antwort prüfen</button></div>
+  <div id="whyfb"></div>
+  <div class="row"><span class="small" id="gutcount"></span><button class="btn" data-go="s1">Weiter zu Station 1</button></div>
+ </div>
+</section>
+
+<section class="view" id="v-s1">
+ <span class="time">ca. 20 Minuten · Einzelarbeit · M2–M5, S. 107–109 · Glossar S. 219</span>
+ <h2>Station 1: Der Raser-Fall – der Gesetzgeber schärft nach</h2>
+ <p class="lead">Im Februar 2016 lieferten sich zwei junge Männer auf dem Berliner Kurfürstendamm ein Autorennen; ein Unbeteiligter starb. Illegale Rennen waren damals nur eine Ordnungswidrigkeit. Seit dem 13.10.2017 steht § 315d im Strafgesetzbuch. Warum hat der Gesetzgeber nachgeschärft?</p>
+ <div class="card book" id="book-s1"></div>
+ <div class="card task"><h3>Ihr Auftrag</h3><ol>
+  <li>Arbeiten Sie die Materialien im Kasten „Im Buch“ durch und haken Sie sie ab.</li>
+  <li><b>Vergleichen</b> Sie die Rechtslage bis zum 12.10.2017 mit der Rechtslage seit dem 13.10.2017: Wählen Sie unten eine Situation und wechseln Sie zwischen den beiden Zeitpunkten. Der Zeiger auf der Skala zeigt, wie sich die Reaktion des Staates verändert.</li>
+  <li><b>Erläutern</b> Sie mithilfe von M4, warum der Bundesrat die bisherige Rechtslage für unzureichend hielt.</li>
+  <li><b>Begründen</b> Sie die Einführung von § 315d StGB mithilfe der Strafzwecktheorien (Fachwissen S. 102 f.).</li></ol></div>
+ <div class="grid2">
+  <div class="card"><h3>Situation</h3><div id="racesc"></div><p class="small" style="margin:14px 0 2px">Zeitpunkt</p><div class="chips" id="raceera"></div></div>
+  <div class="card" aria-live="polite"><h3>Reaktion des Staates</h3><div id="raceres"></div></div>
+ </div>
+ <div class="card">
+  <label class="l" for="r-a" style="margin-top:0"><b>Erläutern</b> Sie mithilfe von M4 (S. 108), warum der Bundesrat die Einstufung illegaler Rennen als Ordnungswidrigkeit für unzureichend hielt.</label>
+  <textarea id="r-a"></textarea>
+  <div class="row" style="justify-content:flex-start"><button class="btn ghost" id="chk-ra">Antwort prüfen</button></div><div id="rafb"></div>
+  <label class="l" for="r-b"><b>Begründen</b> Sie die Einführung von § 315d StGB mithilfe der Strafzwecktheorien (S. 102 f.).</label>
+  <textarea id="r-b"></textarea>
+  <div class="row" style="justify-content:flex-start"><button class="btn ghost" id="chk-rb">Antwort prüfen</button></div><div id="rbfb"></div>
+  <div class="row"><span class="small">Gesetze: <a href="https://www.gesetze-im-internet.de/stgb/__315d.html" target="_blank" rel="noopener">§ 315d StGB</a> · <a href="https://www.gesetze-im-internet.de/stgb/__222.html" target="_blank" rel="noopener">§ 222 StGB</a> · <a href="https://www.gesetze-im-internet.de/stgb/__211.html" target="_blank" rel="noopener">§ 211 StGB</a></span><button class="btn" data-go="s2">Weiter zu Station 2</button></div>
+ </div>
+</section>
+
+<section class="view" id="v-s2">
+ <span class="time">ca. 15 Minuten · Einzelarbeit · S. 88, 93 f. · § 12 StGB</span>
+ <h2>Station 2: Vergehen oder Verbrechen?</h2>
+ <p class="lead">Das StGB teilt alle Straftaten in Vergehen und Verbrechen ein. Das hat praktische Folgen: Der Versuch eines Verbrechens ist immer strafbar, der Versuch eines Vergehens nur, wenn das Gesetz es ausdrücklich bestimmt (§ 23 Abs. 1 StGB).</p>
+ <div class="card book" id="book-s2"></div>
+ <div class="card task"><h3>Ihr Auftrag</h3><ol>
+  <li>Arbeiten Sie die Buchstellen im Kasten „Im Buch“ durch.</li>
+  <li><b>Ermitteln</b> Sie für die sieben Straftaten unten die Mindeststrafe im StGB.</li>
+  <li><b>Prüfen</b> Sie mithilfe von § 12 StGB, ob jeweils ein Vergehen oder ein Verbrechen vorliegt.</li>
+  <li><b>Begründen</b> Sie, warum die gefährliche Körperverletzung trotz ihrer hohen Höchststrafe ein Vergehen ist.</li></ol></div>
+ <div class="card">
+  <div class="row" style="margin-top:0"><h3 style="margin:0">Vergehen oder Verbrechen?</h3><span class="score" id="s2bscore"></span></div>
+  <p class="small" style="margin:4px 0 0">Gesetzestext: <a href="https://www.gesetze-im-internet.de/stgb/" target="_blank" rel="noopener">StGB bei gesetze-im-internet.de</a> · <a href="https://www.gesetze-im-internet.de/stgb/__12.html" target="_blank" rel="noopener">§ 12 StGB</a></p>
+  <div id="thr"></div>
+  <p class="small" style="margin:12px 0 0">Tipp: Entscheidend ist das Mindestmaß der Strafe, nicht das Höchstmaß.</p>
+ </div>
+ <div class="card">
+  <label class="l" for="s2q" style="margin-top:0"><b>Begründen</b> Sie, warum die gefährliche Körperverletzung (§ 224 StGB) ein Vergehen ist, obwohl sie mit bis zu zehn Jahren Freiheitsstrafe bedroht ist, der Raub (§ 249 StGB) dagegen ein Verbrechen.</label>
+  <textarea id="s2q"></textarea>
+  <div class="row"><button class="btn ghost" id="chk-s2q">Antwort prüfen</button><button class="btn" data-go="s3">Weiter zu Station 3</button></div>
+  <div id="s2qfb"></div>
+ </div>
+</section>
+
+<section class="view" id="v-s3">
+ <span class="time">ca. 10 Minuten · Einzelarbeit · M2, M6, M7, S. 98–101</span>
+ <h2>Station 3: Die Sanktionsleiter</h2>
+ <p class="lead">Bußgeld, Geldstrafe, Freiheitsstrafe: Der Staat hat abgestufte Antworten. <b>Vergleichen</b> Sie die Sanktionen hinsichtlich ihrer Schwere und tippen Sie sie von der mildesten zur schwersten an. Nach dem Prüfen erscheint eine Übersicht mit den Rechtsgrundlagen.</p>
+ <div class="card book" id="book-s3"></div>
+ <div class="grid2">
+  <div class="card"><h3>Sanktionen</h3><div class="chips" id="pool"></div><button class="btn ghost" id="lad-reset" style="margin-top:6px">Reihenfolge zurücksetzen</button></div>
+  <div class="card"><h3>Ihre Leiter</h3><div class="ladder" id="ladder"></div><div class="row"><span class="score" id="ladscore"></span><button class="btn" id="lad-chk">Prüfen</button></div></div>
+ </div>
+ <div id="ladinfo"></div>
+ <div class="card">
+  <label class="l" for="s3q" style="margin-top:0"><b>Erläutern</b> Sie mithilfe von M7 (S. 100), wie eine Geldstrafe dazu führen kann, dass eine verurteilte Person ins Gefängnis muss.</label>
+  <textarea id="s3q"></textarea>
+  <div class="row"><button class="btn ghost" id="chk-s3">Antwort prüfen</button><button class="btn" data-go="tat">Weiter zu Station 4</button></div>
+  <div id="s3fb"></div>
+ </div>
+</section>
+
+<section class="view" id="v-tat">
+ <span class="time">ca. 25 Minuten · Einzelarbeit · M1, M2, S. 91 f. · Fachwissen S. 103–105</span>
+ <h2>Station 4: Wann ist eine Tat strafbar?</h2>
+ <p class="lead">Strafbar ist nur, wer einen Straftatbestand erfüllt, rechtswidrig handelt und schuldhaft. Diesen dreistufigen Aufbau wenden Sie jetzt auf einen echten Fall aus einer Polizeimeldung von dieser Woche an – und schlagen am Ende selbst ein Urteil vor.</p>
+ <div class="card book" id="book-tat"></div>
+ <div class="card task"><h3>Ihr Auftrag</h3><ol>
+  <li>Arbeiten Sie die Buchstellen im Kasten „Im Buch“ durch.</li>
+  <li><b>Stellen</b> Sie den dreistufigen Aufbau einer Straftat im Schema <b>dar</b>: Notieren Sie zu jeder Stufe Stichworte und vergleichen Sie dann mit dem Buch.</li>
+  <li><b>Prüfen</b> Sie, zu welcher Stufe des Aufbaus die einzelnen Angaben aus dem Fall gehören.</li>
+  <li><b>Prüfen</b> Sie die Strafbarkeit des 74-Jährigen wegen Körperverletzung (§ 223 StGB) in den drei Schritten.</li>
+  <li><b>Entwickeln</b> Sie einen Urteilsvorschlag innerhalb des Strafrahmens von § 223 StGB und <b>begründen</b> Sie ihn mithilfe von § 46 StGB.</li></ol></div>
+
+ <div class="card">
+  <h3>Das Prüfschema</h3>
+  <div class="schema" id="schema">
+   <div class="stage"><h4><span class="sn">1</span>Tatbestandsmäßigkeit</h4>
+    <div class="tb2">
+     <div><label class="l" for="d-ot" style="margin-top:0">objektiver Tatbestand</label><input type="text" id="d-ot" data-def="ot" autocomplete="off"><div class="def" id="def-ot"></div></div>
+     <div><label class="l" for="d-st" style="margin-top:0">subjektiver Tatbestand</label><input type="text" id="d-st" data-def="st" autocomplete="off"><div class="def" id="def-st"></div></div>
+    </div></div>
+   <div class="stage"><h4><span class="sn">2</span>Rechtswidrigkeit</h4><label class="l" for="d-rw" style="margin-top:0">Stichworte</label><input type="text" id="d-rw" data-def="rw" autocomplete="off"><div class="def" id="def-rw"></div></div>
+   <div class="stage"><h4><span class="sn">3</span>Schuld</h4><label class="l" for="d-sc" style="margin-top:0">Stichworte</label><input type="text" id="d-sc" data-def="sc" autocomplete="off"><div class="def" id="def-sc"></div></div>
+  </div>
+  <div class="row" style="justify-content:flex-start"><button class="btn ghost" id="def-show">Mit dem Buch vergleichen</button></div>
+ </div>
+
+ <div class="card news">
+  <h3>Der Fall: Streit um eine Parklücke</h3>
+  <p style="margin:4px 0">Altenburg (Thüringen), Mittwoch, 16. Dezember 2026, kurz nach 13 Uhr: Auf dem Parkplatz eines Supermarkts streiten zwei Autofahrer, 67 und 74 Jahre alt, um eine freie Parklücke. Der 74-Jährige beansprucht sie für sich. Daraufhin steigt der 67-Jährige aus seinem Auto und beleidigt ihn. Der 74-Jährige geht auf ihn zu und tritt ihn; der 67-Jährige trägt sichtbare Schürfwunden davon. Danach packt der 67-Jährige den Älteren am Hals und drückt einige Sekunden lang zu. Die Polizei hat gegen beide Männer Ermittlungsverfahren wegen wechselseitiger Körperverletzung eingeleitet.</p>
+  <p style="margin:8px 0 4px"><b>Für die Aufgabe nehmen wir zusätzlich an</b> (diese Angaben stehen nicht in der Meldung): Der 74-Jährige war nüchtern und ist nicht vorbestraft. Er bezieht eine Rente von 1.800 € netto im Monat. Vor Gericht räumt er die Tat ein.</p>
+  <p class="src" style="margin:6px 0 0">Nacherzählt nach: Landespolizeiinspektion Gera, Pressemeldung vom 17.12.2026 · <a href="https://www.presseportal.de/blaulicht/pm/126720/6411949" target="_blank" rel="noopener">Originalmeldung im Presseportal</a></p>
+ </div>
+
+ <div class="card">
+  <div class="row" style="margin-top:0"><h3 style="margin:0">Welche Stufe betrifft die Angabe?</h3><span class="score" id="sortscore"></span></div>
+  <p class="small" style="margin:4px 0 0">Es geht um die Strafbarkeit des <b>74-Jährigen</b>.</p>
+  <div id="sort"></div>
+  <div class="row"><span></span><button class="btn" id="chk-sort">Prüfen</button></div>
+ </div>
+
+ <div class="card">
+  <label class="l" for="tatpr" style="margin-top:0"><b>Prüfen</b> Sie in drei Schritten, ob sich der 74-Jährige wegen Körperverletzung (§ 223 Abs. 1 StGB) strafbar gemacht hat: Tatbestand (objektiv und subjektiv), Rechtswidrigkeit, Schuld.</label>
+  <div class="chips" id="tatstarters"></div>
+  <textarea id="tatpr" style="min-height:150px"></textarea>
+  <div class="row" style="justify-content:flex-start"><button class="btn ghost" id="chk-tatpr">Antwort prüfen</button></div>
+  <div id="tatprfb"></div>
+ </div>
+
+ <div class="card">
+  <h3>Ihr Urteilsvorschlag</h3>
+  <p class="small" style="margin:4px 0 8px">Strafrahmen § 223 Abs. 1 StGB: Freiheitsstrafe bis zu fünf Jahren oder Geldstrafe (Buch S. 94, M6 · <a href="https://www.gesetze-im-internet.de/stgb/__223.html" target="_blank" rel="noopener">§ 223 StGB</a>)</p>
+  <div class="chips" id="smtype"></div>
+  <div id="smform"></div>
+  <div id="smres" aria-live="polite"></div>
+  <label class="l" for="smbeg"><b>Begründen</b> Sie Ihren Urteilsvorschlag mithilfe von § 46 StGB (S. 98, M3, und Fachwissen S. 105). Gehen Sie auf strafmildernde und strafschärfende Umstände ein.</label>
+  <textarea id="smbeg" style="min-height:130px"></textarea>
+  <div class="row"><button class="btn ghost" id="chk-smbeg">Begründung prüfen</button><button class="btn" data-go="s4">Weiter zu Station 5</button></div>
+  <div id="smbegfb"></div>
+  <p class="small" style="margin:10px 0 0">Ein Urteil gibt es in diesem Fall noch nicht – das Ermittlungsverfahren läuft. Vergleichen Sie Ihre Vorschläge im Kurs.</p>
+ </div>
+</section>
+
+<section class="view" id="v-s4">
+ <span class="time">ca. 20 Minuten · Einzelarbeit · SZ-Artikel · S. 100, 102 f.</span>
+ <h2>Station 5: Schwarzfahren – Straftat oder nicht?</h2>
+ <p class="lead">Wer ohne Ticket Bus oder Bahn fährt, macht sich bis heute nach § 265a StGB strafbar. Soll das so bleiben?</p>
+ <div class="card task"><h3>Ihr Auftrag</h3><ol>
+  <li><b>Arbeiten</b> Sie aus dem SZ-Artikel und den aktuellen Informationen <b>heraus</b>, wer im Streit um § 265a StGB welche Position vertritt.</li>
+  <li><b>Arbeiten</b> Sie <b>heraus</b>, welche der acht Argumente unten für die Strafbarkeit und welche für eine Entkriminalisierung sprechen.</li>
+  <li><b>Nehmen</b> Sie <b>Stellung</b>: Wählen Sie ein Modell und begründen Sie Ihre Position so, dass Sie sie im Kurs vertreten können. Beziehen Sie die Strafzwecke (S. 102 f.) ein.</li></ol></div>
+ <div class="card book">
+  <div class="bh"><h3 style="color:var(--wine)"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><rect x="2" y="1.5" width="22" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 6h14M6 10h14M6 14h9" stroke="currentColor" stroke-width="1.8"/></svg>Zeitungsartikel: Süddeutsche Zeitung</h3></div>
+  <p style="margin:8px 0 12px">Lesen Sie den SZ-Artikel zum Streit um die Strafbarkeit des Schwarzfahrens. Er öffnet sich in einem neuen Tab auf mebis; melden Sie sich bei Bedarf an.</p>
+  <a class="btn" href="https://lernplattform.bycs.de/pluginfile.php/143743383/mod_resource/content/1/SZ-Schwarzfahren.pdf" target="_blank" rel="noopener">SZ-Artikel öffnen (PDF)</a>
+ </div>
+ <div class="card news">
+  <h3>Aktuell: Der Streit im Bundestag</h3>
+  <p style="margin:4px 0">Am 16. April 2026 hat der Bundestag zwei Gesetzentwürfe von Grünen und Linken abgelehnt, die § 265a StGB streichen wollten. Kurz zuvor hatte Bundesjustizministerin Stefanie Hubig (SPD) erklärt, sie sehe gute Gründe für eine Entkriminalisierung; wahrscheinlich wäre eine Herabstufung zur Ordnungswidrigkeit. Die Union lehnt das ab.</p>
+  <p style="margin:4px 0">Zahlen: rund 144.000 bekannt gewordene Fälle von „Erschleichen von Leistungen“ (Kriminalstatistik 2024), rund 29.000 Verurteilungen (2022), geschätzte Kosten für den Staat 114 bis 200 Mio. € pro Jahr.</p>
+  <p class="src" style="margin:6px 0 0">Quellen: <a href="https://www.bundestag.de/dokumente/textarchiv/2026/kw16-de-schwarzfahren-1165328" target="_blank" rel="noopener">Deutscher Bundestag</a> · <a href="https://www.zdfheute.de/politik/deutschland/hubig-schwarzfahren-entkriminalisieren-100.html" target="_blank" rel="noopener">ZDFheute, 7. April 2026</a></p>
+ </div>
+ <div class="card book" id="book-s4"></div>
+ <div class="card">
+  <div class="row" style="margin-top:0"><h3 style="margin:0">Argumente herausarbeiten</h3><span class="score" id="argscore"></span></div>
+  <div id="args"></div>
+  <div class="row"><span></span><button class="btn" id="chk-args">Prüfen</button></div>
+ </div>
+ <div class="card">
+  <h3>Ihr Modell</h3>
+  <div class="chips" id="model"></div>
+  <div id="modelinfo"></div>
+  <label class="l" for="stell"><b>Nehmen</b> Sie <b>Stellung</b>: Soll Schwarzfahren eine Straftat bleiben? (mind. 3 Sätze)</label>
+  <div class="chips" id="starters"></div>
+  <textarea id="stell" style="min-height:130px"></textarea>
+  <div class="row"><button class="btn ghost" id="chk-stell">Stellungnahme prüfen</button><button class="btn" data-go="ziel">Weiter zum Ziel</button></div>
+  <div id="stellfb"></div>
+ </div>
+</section>
+
+<section class="view" id="v-ziel">
+ <span class="time">ca. 10 Minuten · Einzelarbeit</span>
+ <h2>Ziel: Lag Ihr Bauchgefühl richtig?</h2>
+ <p class="lead"><b>Prüfen</b> Sie die acht Fälle vom Start jetzt genau: Liegt eine Ordnungswidrigkeit, ein Vergehen oder ein Verbrechen vor? Danach sehen Sie, wie gut Ihr Bauchgefühl war.</p>
+ <div class="card book" id="book-ziel"></div>
+ <div class="card">
+  <div id="final"></div>
+  <div class="row"><span class="score" id="finscore"></span><button class="btn" id="chk-final">Auflösen</button></div>
+  <div class="cmp" id="cmpbox" style="display:none"><div>Bauchgefühl (Straftat ja/nein)<b id="cmp1">–</b></div><div>Jetzt (genaue Kategorie)<b id="cmp2">–</b></div></div>
+ </div>
+ <div class="grid2">
+  <div class="card">
+   <label class="l" for="exit">Exit-Ticket: <b>Erläutern</b> Sie, warum nicht jedes verbotene Verhalten eine Straftat ist.</label>
+   <textarea id="exit"></textarea>
+   <div class="row" style="justify-content:flex-start"><button class="btn ghost" id="chk-exit">Antwort prüfen</button></div>
+   <div id="exitfb"></div>
+   <details style="margin-top:12px"><summary>Abitur-Booster (freiwillig)</summary>
+    <p><b>Beurteilen</b> Sie, ob die Einführung von § 315d StGB (Station 1) mit dem Grundsatz vereinbar ist, dass Strafe das „letzte Mittel“ des Rechtsstaates sein muss (S. 85).</p>
+    <textarea id="boost" aria-label="Abitur-Booster"></textarea></details>
+  </div>
+  <div class="merk">
+   <h3>Zum Festhalten</h3>
+   <ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Ordnungswidrigkeit:</b> geringfügiger Verstoß gegen Ordnungsvorschriften; Geldbuße durch Bußgeldbescheid einer Behörde (OWiG); keine Vorstrafe.</li>
+    <li><b>Straftat:</b> Verletzung wichtiger Rechtsgüter; Geld- oder Freiheitsstrafe durch ein Gericht (StGB); Eintrag im Bundeszentralregister.</li>
+    <li><b>Vergehen und Verbrechen (§ 12 StGB):</b> Verbrechen sind Taten mit einer Mindeststrafe von einem Jahr Freiheitsstrafe, alle anderen Straftaten sind Vergehen.</li>
+    <li><b>Aufbau der Straftat:</b> Strafbar ist nur, wer den Tatbestand objektiv und subjektiv erfüllt, rechtswidrig handelt (kein Rechtfertigungsgrund wie Notwehr) und schuldhaft.</li>
+    <li><b>Strafe als letztes Mittel:</b> Weil Strafe tief in das Leben eines Menschen eingreift, setzt der Gesetzgeber sie nur ein, wenn mildere Mittel nicht genügen.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="card">
+  <div class="row" style="margin-top:0"><b>Ergebnisse sichern</b><span><button class="btn ghost" id="reset">Alles zurücksetzen</button> <button class="btn" id="copy">Ergebnisse kopieren</button></span></div>
+  <p class="small" id="copymsg">Kopiert alle Antworten als Text, z. B. zum Einfügen in die mebis-Abgabe.</p>
+  <textarea id="copybox" style="display:none;min-height:220px" readonly aria-label="Ergebnistext"></textarea>
+ </div>
+</section>
+
+<footer>
+ <p class="src">Material: startup.WR 13 gA (C.C. Buchner), S. 84 f., 88, 91–94, 98–105, 107–109, 214 f., 219; SZ-Artikel auf mebis; Polizeimeldung der LPI Gera vom 17.12.2026 (Fall in Station 4, ergänzt um Annahmen). Bußgeldangaben nach Bußgeldkatalog (Stand 2024); Zahlen zum Schwarzfahren nach ZDFheute (7. April 2026). Die Fälle in Start und Ziel sind ausgedachte Beispiele. Rechtsstand: Dezember 2026.</p>
+</footer>
+</div></main>
+
+<script>
+{
+const KEY='strafrecht-ds1-ga-v3';
+let st={tab:'start',gut:{},why:'',rsc:null,rera:'pre',ra:'',rb:'',s2q:'',tdef:{},tdefshow:false,sort:{},sortchk:false,tatpr:'',sm:{type:null,ts:'',th:'',mo:'',bew:null},smbeg:'',thr:{},lad:[],ladchk:false,s3q:'',args:{},argschk:false,model:null,stell:'',fin:{},finchk:false,exit:'',boost:'',read:{},ultima:''};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const TABS=[['start','Start'],['s1','Station 1 · Raser'],['s2','Station 2 · Vergehen/Verbrechen'],['s3','Station 3 · Sanktionen'],['tat','Station 4 · Aufbau der Straftat'],['s4','Station 5 · Schwarzfahren'],['ziel','Ziel']];
+const CAT={o:['Ordnungswidrigkeit','t-owi','c-owi'],v:['Vergehen','t-verg','c-verg'],b:['Verbrechen','t-verb','c-verb'],n:['nicht verboten','t-none','']};
+
+/* Skala */
+const mark=(pos,label,cap)=>{const x=30+Math.max(0,Math.min(100,pos))/100*460;$('mark').style.transform=`translateX(${x}px)`;$('marklbl').textContent=label;if(cap)$('cap').textContent=cap};
+
+/* Plausibilitätsprüfung */
+const plaus=(t,groups,min=8)=>{const raw=t.trim(),low=raw.toLowerCase(),w=raw?raw.split(/\s+/).length:0;
+ if(w<min)return['bad','Das ist noch zu knapp. Formulieren Sie mindestens einen vollständigen Satz mit Begründung.'];
+ const hit=groups.filter(g=>g.re.test(low)),miss=groups.filter(g=>!g.re.test(low));
+ let cls=hit.length>=Math.min(2,groups.length)?'ok':'bad',msg;
+ if(!hit.length)msg='Ihre Antwort trifft den Kern noch nicht. Denken Sie an: '+groups.map(g=>g.hint).join('; ')+'.';
+ else msg='Sie gehen ein auf: '+hit.map(g=>g.label).join(', ')+'.'+(miss.length?' Ergänzen Sie noch: '+miss.map(g=>g.hint).join('; ')+'.':'');
+ if(!/\b(weil|da|denn|deshalb|daher|sodass|damit)\b/.test(low))msg+=' Tipp: Machen Sie die Begründung mit „weil“ oder „denn“ sichtbar.';
+ return[cls,msg]};
+const showPl=(id,r)=>{$(id).innerHTML=`<div class="fb"><b class="${r[0]}">${r[0]==='ok'?'Plausibel.':'Noch einmal hinschauen.'}</b> ${r[1]}<p class="small" style="margin:6px 0 0">Automatische Kurzrückmeldung: Sie prüft nur, ob zentrale Gesichtspunkte vorkommen.</p></div>`};
+
+/* Fälle Start/Ziel */
+const CASES=[
+ {id:'b1',t:'Sie gehen als Fußgängerin bei Rot über die Ampel.',c:'o',p:6,e:'Ordnungswidrigkeit nach der StVO; Verwarnungsgeld von 5 €.'},
+ {id:'b2',t:'Sie fahren innerorts 25 km/h zu schnell.',c:'o',p:14,e:'Ordnungswidrigkeit; laut Bußgeldkatalog 115 € und 1 Punkt in Flensburg.'},
+ {id:'b3',t:'Sie fahren ohne Ticket mit der U-Bahn.',c:'v',p:40,e:'Erschleichen von Leistungen (§ 265a StGB): Freiheitsstrafe bis zu einem Jahr oder Geldstrafe – ein Vergehen. Zusätzlich verlangt das Verkehrsunternehmen ein erhöhtes Beförderungsentgelt.'},
+ {id:'b4',t:'Ihre Party ist nachts so laut, dass die Nachbarn nicht schlafen können.',c:'o',p:20,e:'Unzulässiger Lärm (§ 117 OWiG): Geldbuße bis zu 5.000 €.'},
+ {id:'b5',t:'Sie stecken im Drogeriemarkt einen Lippenstift für 8 € ein.',c:'v',p:45,e:'Diebstahl (§ 242 StGB): Freiheitsstrafe bis zu fünf Jahren oder Geldstrafe – ein Vergehen. Bei geringwertigen Sachen wird die Tat grundsätzlich nur auf Antrag verfolgt (§ 248a StGB).'},
+ {id:'b6',t:'Im Stau auf der Autobahn bilden Sie keine Rettungsgasse.',c:'o',p:28,e:'Ordnungswidrigkeit (§ 11 StVO): mindestens 200 €, 2 Punkte und ein Monat Fahrverbot.'},
+ {id:'b7',t:'Sie entreißen einem Mitschüler mit Gewalt sein Handy, um es zu behalten.',c:'b',p:82,e:'Raub (§ 249 StGB): Freiheitsstrafe nicht unter einem Jahr – ein Verbrechen.'},
+ {id:'b8',t:'Sie liefern sich nachts mit einem Freund ein spontanes Autorennen auf der Landstraße. Niemand kommt zu Schaden.',c:'v',p:44,e:'Teilnahme an einem verbotenen Kraftfahrzeugrennen (§ 315d Abs. 1 Nr. 2 StGB): Freiheitsstrafe bis zu zwei Jahren oder Geldstrafe – ein Vergehen. Bis Oktober 2017 war das nur eine Ordnungswidrigkeit (Station 1).'}];
+
+/* Station 1: Raser */
+const RACE={
+ a:{t:'Teilnahme an einem illegalen Rennen – niemand wird gefährdet',
+  pre:{c:'o',p:16,h:'Ordnungswidrigkeit (§§ 29 I, 49 II Nr. 5 StVO)',r:'Regelbuße 400 € und ein Monat Fahrverbot; Veranstalter 500 € (S. 108, M4).'},
+  post:{c:'v',p:44,h:'§ 315d I Nr. 2 StGB',r:'Freiheitsstrafe bis zu zwei Jahren oder Geldstrafe (S. 109, M5).'}},
+ b:{t:'Rennen, bei dem Fußgänger in Lebensgefahr geraten',
+  pre:{c:'o',p:18,h:'Ordnungswidrigkeit (§§ 29 I, 49 II Nr. 5 StVO)',r:'Das Rennen selbst war nur eine Ordnungswidrigkeit; andere Straftatbestände griffen nur in Sonderfällen. Laut Bundesrat erfasste das die Gefahr für Leib und Leben „nicht adäquat“ (S. 108, M4).'},
+  post:{c:'v',p:56,h:'§ 315d II StGB',r:'Freiheitsstrafe bis zu fünf Jahren oder Geldstrafe (S. 109, M5).'}},
+ c:{t:'Rennen, bei dem ein Unbeteiligter stirbt',
+  pre:{c:'v',p:52,h:'Fahrlässige Tötung (§ 222 StGB)',r:'Freiheitsstrafe bis zu fünf Jahren oder Geldstrafe (S. 108, M3). Nimmt der Raser den Tod billigend in Kauf, kommt sogar Mord in Betracht (Ku’damm-Fall, M2).'},
+  post:{c:'b',p:80,h:'§ 315d V StGB',r:'Freiheitsstrafe von einem Jahr bis zu zehn Jahren (S. 109, M5). Was die Mindeststrafe von einem Jahr bedeutet, klären Sie in Station 2. Mord (§ 211 StGB) bleibt daneben möglich (M2).'}}};
+const TAGL={o:['Ordnungswidrigkeit','t-owi'],v:['Straftat (Vergehen)','t-verg'],b:['Straftat (Verbrechen)','t-verb']};
+const ERA={pre:'bis 12.10.2017',post:'seit 13.10.2017'};
+
+/* Station 2 */
+const MINS=['Geldstrafe möglich, kein erhöhtes Mindestmaß','6 Monate','1 Jahr','5 Jahre'];
+const THR=[
+ {id:'t1',n:'§ 242 StGB',name:'Diebstahl',m:0,c:'v',p:45,e:'Freiheitsstrafe bis zu fünf Jahren oder Geldstrafe.'},
+ {id:'t2',n:'§ 249 StGB',name:'Raub',m:2,c:'b',p:82,e:'Freiheitsstrafe nicht unter einem Jahr.'},
+ {id:'t3',n:'§ 224 StGB',name:'Gefährliche Körperverletzung',m:1,c:'v',p:66,e:'Sechs Monate bis zehn Jahre. Trotz des hohen Höchstmaßes ein Vergehen, weil das Mindestmaß unter einem Jahr liegt.'},
+ {id:'t4',n:'§ 212 StGB',name:'Totschlag',m:3,c:'b',p:92,e:'Freiheitsstrafe nicht unter fünf Jahren.'},
+ {id:'t5',n:'§ 303 StGB',name:'Sachbeschädigung',m:0,c:'v',p:38,e:'Freiheitsstrafe bis zu zwei Jahren oder Geldstrafe.'},
+ {id:'t6',n:'§ 306a StGB',name:'Schwere Brandstiftung',m:2,c:'b',p:86,e:'Freiheitsstrafe nicht unter einem Jahr.'},
+ {id:'t7',n:'§ 315d Abs. 5 StGB',name:'Verbotenes Kraftfahrzeugrennen mit Todesfolge',m:2,c:'b',p:80,e:'Ein Jahr bis zehn Jahre – ein Verbrechen. Die mildere Strafe für minder schwere Fälle ändert daran nichts (§ 12 Abs. 3 StGB).'}];
+
+/* Station 3 */
+const LAD=[
+ ['l1','Verwarnungsgeld','Bei geringfügigen Ordnungswidrigkeiten: 5 bis 55 € (§ 56 OWiG), z. B. Falschparken.'],
+ ['l2','Geldbuße','Bußgeldbescheid der Behörde; nach § 17 OWiG in der Regel 5 bis 1.000 €, Spezialgesetze sehen mehr vor. Keine Vorstrafe.'],
+ ['l3','Geldstrafe','Vom Gericht in Tagessätzen verhängt: 5 bis 360 Tagessätze (§ 40 StGB). Wer sie nicht zahlt, muss eine Ersatzfreiheitsstrafe verbüßen: Zwei Tagessätze entsprechen einem Tag Haft (§ 43 StGB).'],
+ ['l4','Freiheitsstrafe auf Bewährung','Eine Freiheitsstrafe bis zu zwei Jahren kann zur Bewährung ausgesetzt werden (§ 56 StGB).'],
+ ['l5','Freiheitsstrafe ohne Bewährung','Zeitige Freiheitsstrafe von einem Monat bis zu 15 Jahren (§ 38 StGB).'],
+ ['l6','Lebenslange Freiheitsstrafe','Höchste Strafe des deutschen Rechts, z. B. bei Mord (§ 211 StGB).']];
+const LADSHUF=['l3','l6','l1','l5','l2','l4'];
+
+/* Station 4 */
+const ARGS=[
+ ['r1','Wer schwarzfährt, schädigt die Verkehrsbetriebe – und damit alle Fahrgäste, die zahlen.','p'],
+ ['r2','Strafrecht ist das letzte Mittel; der Schaden ist meist gering.','e'],
+ ['r3','Ohne Strafandrohung fehlt die abschreckende Wirkung.','p'],
+ ['r4','Wer die Geldstrafe nicht zahlen kann, landet in Ersatzfreiheitsstrafe – das trifft vor allem arme Menschen.','e'],
+ ['r5','Die Strafverfolgung kostet den Staat nach Schätzungen 114 bis 200 Mio. € im Jahr.','e'],
+ ['r6','Betrugsnahes Verhalten verdient eine strafrechtliche Antwort.','p'],
+ ['r7','Das erhöhte Beförderungsentgelt von meist 60 € bleibt auch ohne Strafbarkeit bestehen.','e'],
+ ['r8','Hartnäckige Wiederholungstäter erreicht man nur mit strafrechtlichen Konsequenzen.','p']];
+const MODELS=[
+ ['m1','Straftat bleibt','§ 265a StGB bleibt unverändert: Geld- oder Freiheitsstrafe, Eintrag im Bundeszentralregister.',40],
+ ['m2','Ordnungswidrigkeit','Herabstufung: Geldbuße durch Bußgeldbescheid, keine Vorstrafe, keine Ersatzfreiheitsstrafe.',18],
+ ['m3','Nur zivilrechtlich','Kein Bußgeld, keine Strafe: Es bleibt allein das erhöhte Beförderungsentgelt als Vertragsstrafe.',3]];
+const STARTERS=['Ich spreche mich dafür aus, dass ','Entscheidend ist für mich, dass ','Zwar ','Dagegen spricht, dass ','Insgesamt '];
+
+/* Station 4: Aufbau der Straftat */
+const TDEF={
+ ot:'Äußere Umstände der Tat: Tathandlung, Taterfolg und Kausalität zwischen Handlung und Erfolg (S. 103).',
+ st:'Innere Einstellung des Täters, v. a. Vorsatz – Wissen und Wollen der Tat. Fahrlässigkeit ist nur strafbar, wenn das Gesetz es ausdrücklich bestimmt (§ 15 StGB, S. 104).',
+ rw:'Wer den Tatbestand erfüllt, handelt in der Regel rechtswidrig. Das entfällt nur bei einem Rechtfertigungsgrund, z. B. Notwehr (§ 32 StGB, S. 104).',
+ sc:'Die Tat ist dem Täter persönlich vorwerfbar: Er ist schuldfähig und kann das Unrecht einsehen. Kinder unter 14 Jahren sind schuldunfähig (§ 19 StGB, S. 104).'};
+const TCAT={ot:'obj. Tatbestand',st:'subj. Tatbestand',rw:'Rechtswidrigkeit',sc:'Schuld'};
+const TSORT=[
+ ['k3','Die Schürfwunden des 67-Jährigen sind durch den Tritt entstanden.','ot','Kausalität zwischen Handlung und Erfolg gehört zum objektiven Tatbestand.'],
+ ['k5','Der 67-Jährige hatte ihn zuvor beleidigt – als der Tritt kam, war die Beleidigung aber schon vorbei.','rw','Ein Angriff muss gegenwärtig sein, damit Notwehr (§ 32 StGB) die Tat rechtfertigt. Die Beleidigung war abgeschlossen.'],
+ ['k7','Der 74-Jährige ist erwachsen und damit voll strafmündig.','sc','Schuldunfähig sind Kinder unter 14 Jahren (§ 19 StGB); für Erwachsene gilt das Erwachsenenstrafrecht.'],
+ ['k1','Der 74-Jährige tritt den 67-Jährigen.','ot','Die Tathandlung – eine körperliche Misshandlung – ist Teil des objektiven Tatbestands.'],
+ ['k4','Der 74-Jährige geht gezielt auf den anderen zu, um ihn zu treten.','st','Er weiß, was er tut, und will es: Das ist Vorsatz, also subjektiver Tatbestand.'],
+ ['k8','Er war nüchtern; Hinweise auf eine seelische Störung gibt es nicht (Annahme).','sc','Nichts spricht gegen seine Fähigkeit, das Unrecht einzusehen und danach zu handeln.'],
+ ['k2','Der 67-Jährige trägt sichtbare Schürfwunden davon.','ot','Der Taterfolg – eine Gesundheitsschädigung – gehört zum objektiven Tatbestand.'],
+ ['k6','Gegen bloße Worte ist ein Tritt kein erforderliches Abwehrmittel.','rw','Auch die Erforderlichkeit der Abwehr ist eine Voraussetzung der Notwehr. Sie fehlt hier.']];
+const TSTART=['Tatbestand: ','Objektiv … ','Subjektiv … ','Rechtswidrigkeit: ','Schuld: ','Ergebnis: Der 74-Jährige hat sich '];
+
+/* Buchkästen */
+const BOOK={
+ start:{t:'Im Buch: Auftaktseiten',items:[
+  ['S. 84','Bild „Strafe – massiver Eingriff in das Leben eines Menschen“','<b>Beschreiben</b> Sie den Tagesablauf in der JVA und <b>arbeiten</b> Sie <b>heraus</b>, welche Einschränkungen Sie am stärksten treffen würden (vgl. Aufgabe 2, „Ihre Meinung ist gefragt!“).'],
+  ['S. 85','Einleitungstext „1.2 Strafrecht“','<b>Arbeiten</b> Sie <b>heraus</b>, warum Strafe besonders sorgfältig begründet werden muss.']]},
+ s1:{t:'Im Buch: Raser-Fall (Abiturcheck) und Glossar',items:[
+  ['S. 107 f.','M2 Ku’damm-Raser','<b>Fassen</b> Sie <b>zusammen</b>, wie die Gerichte den Fall bewertet haben.'],
+  ['S. 108','M4 Strafbarkeit nicht genehmigter Kraftfahrzeugrennen im Straßenverkehr','<b>Stellen</b> Sie <b>dar</b>, wie illegale Rennen bis 2017 geahndet wurden.'],
+  ['S. 109','M5 § 315d StGB Verbotene Kraftfahrzeugrennen','<b>Nennen</b> Sie die Strafen, die § 315d StGB in den Absätzen 1, 2 und 5 androht.'],
+  ['S. 219','Glossar „Ordnungswidrigkeiten“','<b>Geben</b> Sie die Definition in eigenen Worten <b>wieder</b>.']]},
+ s2:{t:'Im Buch und im Gesetz',items:[
+  ['S. 88','M4, Z. 59–64','<b>Nennen</b> Sie die Mindeststrafen, die der Kommentar für Raub (§ 249 StGB) und gefährliche Körperverletzung (§ 224 StGB) angibt.'],
+  ['S. 93','M5, Z. 1–3','<b>Erläutern</b> Sie, warum es für die Strafbarkeit des versuchten Totschlags darauf ankommt, dass § 212 StGB ein Verbrechen ist.'],
+  ['S. 94','M6 §§ 212, 223, 224 StGB','<b>Ermitteln</b> Sie die Strafrahmen der drei Normen.'],
+  ['StGB','§ 12 StGB Verbrechen und Vergehen','<b>Arbeiten</b> Sie aus den Absätzen 1 bis 3 <b>heraus</b>, worauf es bei der Einteilung ankommt – und worauf nicht.']]},
+ s3:{t:'Zum Nachschlagen',items:[
+  ['S. 100','M6 Welche Rechtsfolgen einer Straftat kennt das deutsche Strafrecht neben der Freiheitsstrafe?','<b>Nennen</b> Sie die Haupt- und Nebenstrafen und ihre Rechtsgrundlagen im StGB.'],
+  ['S. 100 f.','M7 Freiheitsstrafe und Geldstrafe','<b>Erläutern</b> Sie, wie eine Geldstrafe berechnet wird und was droht, wenn jemand nicht zahlt. Achtung: Der Text nennt noch die alte Umrechnung 1:1 – seit 1. Februar 2024 entsprechen zwei Tagessätze einem Tag Haft (§ 43 StGB).'],
+  ['S. 98','M2 Klima-Aktivistin zu Haftstrafe ohne Bewährung verurteilt','<b>Arbeiten</b> Sie <b>heraus</b>, warum das Gericht die Strafe nicht zur Bewährung ausgesetzt hat.']]},
+ tat:{t:'Im Buch: Aufbau der Straftat und Strafzumessung',items:[
+  ['S. 91','M1 Der Aufbau der Straftat: Tatbestandsmäßigkeit, Rechtswidrigkeit und Schuld','<b>Nennen</b> Sie die drei Bedingungen, die eine Handlung erfüllen muss, damit sie bestraft werden kann.'],
+  ['S. 91 f.','M2 Unrecht und Schuld','<b>Erläutern</b> Sie den Unterschied zwischen objektivem und subjektivem Tatbestand.'],
+  ['S. 103 f.','Fachwissen „Aufbau der Straftat“ und „Rechtfertigungsgründe“','<b>Stellen</b> Sie die Voraussetzungen der Notwehr (§ 32 StGB) <b>dar</b>.'],
+  ['S. 98, 105','M3 § 46 StGB und Fachwissen „Grundsätze für die Bemessung der Höhe der Strafe“','<b>Nennen</b> Sie Umstände, die strafmildernd oder strafschärfend wirken.']]},
+ s4:{t:'Im Buch: Strafzwecke und Ersatzfreiheitsstrafe',items:[
+  ['S. 102 f.','Fachwissen „Strafzwecke“ und Übersicht „Straftheorien“','<b>Erläutern</b> Sie, welche Strafzwecke hinter den Argumenten für die Strafbarkeit des Schwarzfahrens stehen.'],
+  ['S. 100','M7, Z. 12–17: Ersatzfreiheitsstrafe','<b>Erläutern</b> Sie, welches Argument für eine Entkriminalisierung sich auf die Ersatzfreiheitsstrafe stützt.']]},
+ ziel:{t:'Zum Wiederholen',items:[
+  ['S. 85','Einleitungstext „1.2 Strafrecht“','<b>Vergleichen</b> Sie Ihren Merksatz zur Strafe als „letztem Mittel“ mit dem Buchtext.'],
+  ['S. 219','Glossar „Ordnungswidrigkeiten“','<b>Vergleichen</b> Sie Ihre Merksätze unten mit dem Glossar und ergänzen Sie, was fehlt.']]}};
+const ICON='<svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><path d="M13 4C10 1.5 5.5 1 1.5 2v15c4-1 8.5-.5 11.5 2 3-2.5 7.5-3 11.5-2V2C20.5 1 16 1.5 13 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 4v15" stroke="currentColor" stroke-width="1.8"/></svg>';
+const renderBook=k=>{const b=BOOK[k],el=$('book-'+k);if(!el)return;const n=b.items.filter((_,i)=>st.read[k+'-'+i]).length;
+ el.innerHTML=`<div class="bh"><h3 style="color:var(--wine)">${ICON}${b.t}</h3><span class="small">${n} von ${b.items.length} erledigt</span></div>`+
+  b.items.map((it,i)=>`<div class="brow"><span class="pg">${it[0]}</span><div><div class="m">${it[1]}</div><div class="q">${it[2]}</div></div><button class="chip" data-rd="${k}-${i}" aria-pressed="${!!st.read[k+'-'+i]}">${st.read[k+'-'+i]?'erledigt':'abhaken'}</button></div>`).join('')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rd]');if(!b)return;const id=b.dataset.rd;st.read[id]=!st.read[id];save();renderBook(id.split('-')[0])});
+
+/* Tabs */
+const done={start:()=>Object.keys(st.gut).length===8,s1:()=>st.ra.length>20&&st.rb.length>20,s2:()=>THR.every(x=>st.thr[x.id]?.ok)&&st.s2q.length>20,s3:()=>st.ladchk&&st.lad.length===6,tat:()=>st.sortchk&&st.tatpr.length>40&&smValid()&&st.smbeg.length>40,s4:()=>st.argschk&&st.model&&st.stell.length>40,ziel:()=>st.finchk&&st.exit.length>20};
+const renderTabs=()=>{$('tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${st.tab===k}">${l}<span class="dot ${done[k]()?'done':''}"></span></button>`).join('')};
+const show=(k,jump=true)=>{st.tab=k;document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+k));renderTabs();save();
+ try{if(location.hash!=='#'+k)history.replaceState(null,'','#'+k)}catch(e){}
+ if(k==='s1')raceRes();if(k==='tat')smRes();if(jump)window.scrollTo({top:document.querySelector('nav').offsetTop,behavior:'smooth'})};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.tab)});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+
+/* Start */
+const renderGut=()=>{$('gut').innerHTML=CASES.map((c,i)=>`<div class="item" data-c="${c.id}"><span>${i+1}. ${c.t}</span><div class="chips"><button class="chip c-owi" data-g="o" aria-pressed="${st.gut[c.id]==='o'}">Ordnungswidrigkeit</button><button class="chip c-verg" data-g="s" aria-pressed="${st.gut[c.id]==='s'}">Straftat</button></div></div>`).join('');
+ $('gutcount').textContent=Object.keys(st.gut).length+' von 8 eingeschätzt';renderTabs()};
+$('gut').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;st.gut[b.closest('[data-c]').dataset.c]=b.dataset.g;save();renderGut()});
+$('why').value=st.why;$('ultima').value=st.ultima;
+$('ultima').addEventListener('input',e=>{st.ultima=e.target.value;save()});
+$('chk-ultima').addEventListener('click',()=>showPl('ultimafb',plaus(st.ultima,[
+ {re:/eingriff|grundrecht|freiheit|übel|leben/,label:'Strafe als schwerer Eingriff',hint:'wie stark Strafe in Freiheit und Grundrechte eingreift'},
+ {re:/sorgfält|gerechtfertigt|begründ|prüf|nur wenn|andere|milder|notwendig/,label:'nur als begründete Ausnahme',hint:'dass mildere Mittel zuerst kommen und Strafe begründet sein muss'}])));
+$('why').addEventListener('input',e=>{st.why=e.target.value;save()});
+$('chk-why').addEventListener('click',()=>showPl('whyfb',plaus(st.why,[
+ {re:/schwer|gering|harmlos|schlimm|schaden|rechtsgut|gefähr/,label:'Schwere der Tat',hint:'Wie schwer wiegt der Verstoß?'},
+ {re:/bußgeld|geldbuße|geldstrafe|gefängnis|haft|freiheitsstrafe|vorstraf|strafe|gericht|behörde|polizei/,label:'Folgen und Zuständigkeit',hint:'Welche Folge droht und wer verhängt sie?'}],6)));
+
+/* Station 1 */
+const renderRace=()=>{
+ $('racesc').innerHTML='<div class="chips" style="flex-direction:column;align-items:stretch">'+Object.entries(RACE).map(([k,s])=>`<button class="chip" data-rs="${k}" aria-pressed="${st.rsc===k}">${s.t}</button>`).join('')+'</div>';
+ $('raceera').innerHTML=Object.entries(ERA).map(([k,l])=>`<button class="chip" data-re="${k}" aria-pressed="${st.rera===k}">${l}</button>`).join('');
+ raceRes()};
+const raceRes=()=>{const s=RACE[st.rsc],on=st.tab==='s1';
+ if(!s){$('raceres').innerHTML='<p class="small">Wählen Sie links eine Situation und einen Zeitpunkt.</p>';if(on)mark(50,'Ihr Fall?','Der Zeiger springt zu jedem Fall, den Sie bearbeiten.');return}
+ const x=s[st.rera],g=TAGL[x.c],other=ERA[st.rera==='pre'?'post':'pre'];
+ $('raceres').innerHTML=`<p class="small" style="margin:0 0 4px">${ERA[st.rera]}</p><p class="verdict">${s.t}</p><div class="res"><span class="tag ${g[1]}">${g[0]}</span><b style="display:inline">${x.h}</b><div class="small" style="margin-top:4px">${x.r}</div></div><p class="small">Wechseln Sie zum Zeitpunkt „${other}“, um zu vergleichen.</p>`;
+ if(on)mark(x.p,st.rera==='pre'?'bis 2017':'seit 2017','Station 1: '+s.t+' ('+ERA[st.rera]+') – '+g[0])};
+$('racesc').addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(!b)return;st.rsc=b.dataset.rs;save();renderRace()});
+$('raceera').addEventListener('click',e=>{const b=e.target.closest('[data-re]');if(!b)return;st.rera=b.dataset.re;save();renderRace()});
+$('r-a').value=st.ra;$('r-b').value=st.rb;
+$('r-a').addEventListener('input',e=>{st.ra=e.target.value;save();renderTabs()});
+$('r-b').addEventListener('input',e=>{st.rb=e.target.value;save();renderTabs()});
+$('chk-ra').addEventListener('click',()=>showPl('rafb',plaus(st.ra,[
+ {re:/abschreck|durchgreif|wirkung/,label:'fehlende Abschreckung',hint:'die fehlende Abschreckungswirkung der bisherigen Sanktionen'},
+ {re:/fahrverbot|entzieh|fahrerlaubnis|führerschein|kurzfristig|400|bußgeld|regelbuße/,label:'zu milde Sanktionen',hint:'Bußgeld und kurzes Fahrverbot statt Entziehung der Fahrerlaubnis'},
+ {re:/leib|leben|rechtsgüt|gefähr|tod|getötet|verletzt|adäquat|unbeteiligt/,label:'Gefahr für Leib und Leben',hint:'das Gefährdungspotential für höchstwertige Rechtsgüter wie Leib und Leben'}])));
+$('chk-rb').addEventListener('click',()=>showPl('rbfb',plaus(st.rb,[
+ {re:/generalpräv|allgemeinheit|abschreck/,label:'Generalprävention',hint:'die Wirkung auf die Allgemeinheit (Generalprävention)'},
+ {re:/spezialpräv|täter|wiederhol|resozial|sicherung/,label:'Spezialprävention',hint:'die Wirkung auf den einzelnen Täter (Spezialprävention)'},
+ {re:/rechtsbewusst|normtreue|vertrauen|vergeltung|sühne|gerechtigkeit|schuldausgleich/,label:'weitere Strafzwecke',hint:'z. B. die Stärkung des Rechtsbewusstseins oder den Schuldausgleich'}])));
+
+/* Station 2 */
+$('s2q').value=st.s2q;$('s2q').addEventListener('input',e=>{st.s2q=e.target.value;save();renderTabs()});
+$('chk-s2q').addEventListener('click',()=>showPl('s2qfb',plaus(st.s2q,[
+ {re:/mindest|untergrenze|nicht unter|sechs monat|6 monat/,label:'Mindeststrafe',hint:'die Mindeststrafen der beiden Taten'},
+ {re:/§ ?12|ein jahr|einem jahr|1 jahr/,label:'Grenze nach § 12 StGB',hint:'die Grenze von einem Jahr nach § 12 StGB'},
+ {re:/höchst|obergrenze|zehn jahre|10 jahre|nicht entscheidend|keine rolle|unerheblich|egal/,label:'Höchststrafe unerheblich',hint:'dass es auf das Höchstmaß nicht ankommt'}])));
+const renderThr=()=>{let n=0;$('thr').innerHTML=THR.map(x=>{const s=st.thr[x.id]||{};if(s.ok)n++;return `<div class="item" data-t="${x.id}" style="grid-template-columns:1fr">
+ <div><b>${x.n}</b> – ${x.name}</div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px">
+  <select data-m aria-label="Mindeststrafe ${x.name}"><option value="">Mindeststrafe wählen …</option>${MINS.map((m,i)=>`<option value="${i}" ${s.m===i?'selected':''}>${m}</option>`).join('')}</select>
+  <div class="chips" style="margin:0"><button class="chip c-verg" data-k="v" aria-pressed="${s.c==='v'}">Vergehen</button><button class="chip c-verb" data-k="b" aria-pressed="${s.c==='b'}">Verbrechen</button></div></div>
+ ${s.chk?`<div class="fb"><b class="${s.ok?'ok':'bad'}">${s.ok?'Richtig.':'Noch nicht.'}</b> ${s.ok?x.e:(s.m!==x.m?'Schauen Sie noch einmal genau auf das Mindestmaß im Gesetzestext.':'Das Mindestmaß stimmt – wenden Sie jetzt § 12 StGB an.')}</div>`:''}</div>`}).join('');
+ $('s2bscore').textContent=n+' von '+THR.length+' richtig';renderTabs()};
+const thrCheck=id=>{const x=THR.find(t=>t.id===id),s=st.thr[id];if(s.m==null||!s.c)return;s.chk=true;s.ok=s.m===x.m&&s.c===x.c;if(s.ok)mark(x.p,x.n,'Station 2: '+x.name+' – '+CAT[x.c][0])};
+$('thr').addEventListener('change',e=>{if(!e.target.matches('[data-m]'))return;const id=e.target.closest('[data-t]').dataset.t,s=st.thr[id]=st.thr[id]||{};s.m=e.target.value===''?null:+e.target.value;s.chk=false;thrCheck(id);save();renderThr()});
+$('thr').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const id=b.closest('[data-t]').dataset.t,s=st.thr[id]=st.thr[id]||{};s.c=b.dataset.k;s.chk=false;thrCheck(id);save();renderThr()});
+
+/* Station 3 */
+const renderLad=()=>{$('pool').innerHTML=LADSHUF.filter(id=>!st.lad.includes(id)).map(id=>`<button class="chip" data-l="${id}">${LAD.find(x=>x[0]===id)[1]}</button>`).join('')||'<p class="small">Alle Sanktionen eingeordnet.</p>';
+ $('ladder').innerHTML=Array.from({length:6},(_,i)=>{const id=st.lad[i],x=id&&LAD.find(l=>l[0]===id),ok=st.ladchk&&id===LAD[i][0];
+  return `<div class="rung ${id?'set':''}"><span class="n">${i+1}</span><span>${x?x[1]:'<span class="small">'+(i===0?'mildeste Sanktion':i===5?'schwerste Sanktion':'…')+'</span>'}${st.ladchk&&id?` <b style="color:var(--${ok?'ok':'bad'})">${ok?'✓':'✗'}</b>`:''}</span></div>`}).join('');
+ const n=st.lad.filter((id,i)=>id===LAD[i][0]).length;$('ladscore').textContent=st.ladchk?n+' von 6 richtig':'';
+ $('ladinfo').innerHTML=st.ladchk?`<div class="card"><h3>Die Sanktionen im Überblick</h3>${LAD.map(l=>`<div class="res"><b>${l[1]}</b><span class="small">${l[2]}</span></div>`).join('')}</div>`:'';renderTabs()};
+$('pool').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b||st.lad.length>=6)return;st.lad.push(b.dataset.l);st.ladchk=false;save();renderLad()});
+$('lad-reset').addEventListener('click',()=>{st.lad=[];st.ladchk=false;save();renderLad()});
+$('lad-chk').addEventListener('click',()=>{if(st.lad.length<6)return;st.ladchk=true;save();renderLad()});
+$('s3q').value=st.s3q;$('s3q').addEventListener('input',e=>{st.s3q=e.target.value;save()});
+$('chk-s3').addEventListener('click',()=>showPl('s3fb',plaus(st.s3q,[
+ {re:/geldstrafe|tagess/,label:'Geldstrafe in Tagessätzen',hint:'die Geldstrafe in Tagessätzen'},
+ {re:/nicht zahl|nicht bezahl|zahlungsunfähig|uneinbringlich|kein geld|nicht leisten|haftbefehl/,label:'Nichtzahlung',hint:'was passiert, wenn jemand nicht zahlt'},
+ {re:/ersatzfreiheit|§ ?43|zwei tagess|2 tagess|haft|gefängnis/,label:'Ersatzfreiheitsstrafe',hint:'die Ersatzfreiheitsstrafe und den Umrechnungsschlüssel (§ 43 StGB)'}])));
+
+/* Station 4: Aufbau der Straftat */
+const renderDef=()=>{Object.keys(TDEF).forEach(k=>{$('d-'+k).value=st.tdef[k]||'';$('def-'+k).innerHTML=st.tdefshow?'<b>Buch:</b> '+TDEF[k]:''});$('def-show').textContent=st.tdefshow?'Buchdefinitionen ausblenden':'Mit dem Buch vergleichen'};
+$('schema').addEventListener('input',e=>{const k=e.target.dataset.def;if(!k)return;st.tdef[k]=e.target.value;save()});
+$('def-show').addEventListener('click',()=>{st.tdefshow=!st.tdefshow;save();renderDef()});
+const renderSort=()=>{let n=0;$('sort').innerHTML=TSORT.map(a=>{const v=st.sort[a[0]],ok=v===a[2];if(st.sortchk&&ok)n++;
+ return `<div class="item" data-k="${a[0]}" style="grid-template-columns:1fr"><span>${a[1]}${st.sortchk&&v?` <b style="color:var(--${ok?'ok':'bad'})">${ok?'✓':'✗'}</b>`:''}</span><div class="chips" style="justify-content:flex-start;margin:0">${Object.entries(TCAT).map(([k,l])=>`<button class="chip" data-tc="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>${st.sortchk&&v?`<div class="fb"><b class="${ok?'ok':'bad'}">${ok?'Richtig.':'Richtig wäre: '+TCAT[a[2]]+'.'}</b> ${a[3]}</div>`:''}</div>`}).join('');
+ $('sortscore').textContent=st.sortchk?n+' von '+TSORT.length+' richtig':'';renderTabs()};
+$('sort').addEventListener('click',e=>{const b=e.target.closest('[data-tc]');if(!b)return;st.sort[b.closest('[data-k]').dataset.k]=b.dataset.tc;st.sortchk=false;save();renderSort()});
+$('chk-sort').addEventListener('click',()=>{if(Object.keys(st.sort).length<TSORT.length){$('sortscore').textContent='Bitte erst alle Angaben bearbeiten.';return}st.sortchk=true;save();renderSort()});
+$('tatstarters').innerHTML=TSTART.map((s,i)=>`<button class="chip" data-ts="${i}" style="font-weight:400;font-size:14px">${s.trim()}</button>`).join('');
+$('tatstarters').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');if(!b)return;const ta=$('tatpr');ta.value=(ta.value&&!/\n$/.test(ta.value)?ta.value+'\n':ta.value)+TSTART[+b.dataset.ts];st.tatpr=ta.value;save();ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)});
+$('tatpr').value=st.tatpr;$('tatpr').addEventListener('input',e=>{st.tatpr=e.target.value;save();renderTabs()});
+$('chk-tatpr').addEventListener('click',()=>showPl('tatprfb',plaus(st.tatpr,[
+ {re:/tritt|getreten|misshand|schürf|gesundheit|verletz|kausal/,label:'objektiver Tatbestand',hint:'Tathandlung (Tritt), Taterfolg (Schürfwunden) und Kausalität'},
+ {re:/vorsatz|vorsätzlich|wissen|wollen|absicht|gezielt|bewusst/,label:'subjektiver Tatbestand',hint:'den Vorsatz des 74-Jährigen'},
+ {re:/notwehr|§ ?32|rechtfertig|gegenwärtig|erforderlich/,label:'Rechtswidrigkeit',hint:'ob Notwehr (§ 32 StGB) die Tat rechtfertigt'},
+ {re:/schuld|strafmündig|erwachsen|§ ?19|nüchtern|einsicht|vorwerfbar/,label:'Schuld',hint:'ob der 74-Jährige schuldhaft gehandelt hat'}],25)));
+
+const smOut=()=>{const s=st.sm;
+ if(s.type==='g'){const n=+s.ts,t=+s.th;
+  if(!s.ts||!s.th)return{ok:false,msg:'Tragen Sie Anzahl und Höhe der Tagessätze ein.'};
+  if(!Number.isInteger(n)||n<5||n>360)return{ok:false,msg:'Außerhalb des gesetzlichen Rahmens: Eine Geldstrafe umfasst 5 bis 360 Tagessätze (§ 40 Abs. 1 StGB).'};
+  if(!(t>=1&&t<=30000))return{ok:false,msg:'Ein Tagessatz beträgt mindestens 1 € und höchstens 30.000 € (§ 40 Abs. 2 StGB).'};
+  const tip=t===60?'':' Prüfen Sie die Höhe: Nach der Annahme hat der 74-Jährige 1.800 € netto im Monat. Wie hoch ist danach ein Tagessatz (S. 101, M7)?';
+  return{ok:true,p:18+n/360*24,lbl:n+' Tagessätze',msg:`Innerhalb des Strafrahmens. Geldstrafe: ${n} Tagessätze zu je ${t.toLocaleString('de-DE')} € = <b>${(n*t).toLocaleString('de-DE')} €</b>. Zahlt er nicht, droht eine Ersatzfreiheitsstrafe von ${Math.ceil(n/2)} Tagen (§ 43 StGB: zwei Tagessätze entsprechen einem Tag).${tip}`}}
+ if(s.type==='f'){const m=+s.mo;
+  if(!s.mo||!s.bew)return{ok:false,msg:'Tragen Sie die Dauer ein und entscheiden Sie über die Bewährung.'};
+  if(!Number.isInteger(m)||m<1||m>60)return{ok:false,msg:'Außerhalb des Strafrahmens: § 223 StGB erlaubt Freiheitsstrafe von einem Monat (§ 38 Abs. 2 StGB) bis zu fünf Jahren, also 1 bis 60 Monate.'};
+  if(s.bew==='j'&&m>24)return{ok:false,msg:'Zur Bewährung ausgesetzt werden kann nur eine Freiheitsstrafe von höchstens zwei Jahren (§ 56 StGB).'};
+  const kurz=m<6?' Beachten Sie: Eine Freiheitsstrafe unter sechs Monaten verhängt das Gericht nur ausnahmsweise (§ 47 StGB) – sonst ist eine Geldstrafe vorgesehen.':'';
+  return{ok:true,p:46+m/60*24,lbl:m+' Monate',msg:`Innerhalb des Strafrahmens: Freiheitsstrafe von ${m} Monaten ${s.bew==='j'?'<b>auf Bewährung</b>':'<b>ohne Bewährung</b>'}.${kurz}`}}
+ return{ok:false,msg:''}};
+const smValid=()=>smOut().ok;
+const smRes=()=>{const r=smOut();$('smres').innerHTML=r.msg?`<div class="fb"><b class="${r.ok?'ok':'bad'}">${r.ok?'Möglich.':'Noch nicht stimmig.'}</b> ${r.msg}</div>`:'';if(r.ok&&st.tab==='tat')mark(r.p,'Ihr Urteil','Station 4: Ihr Urteilsvorschlag – '+r.lbl);renderTabs()};
+const renderSm=()=>{const s=st.sm;
+ $('smtype').innerHTML=[['g','Geldstrafe'],['f','Freiheitsstrafe']].map(([k,l])=>`<button class="chip" data-st="${k}" aria-pressed="${s.type===k}">${l}</button>`).join('');
+ $('smform').innerHTML=s.type==='g'?`<div class="smgrid"><div><label class="l" for="sm-ts">Anzahl der Tagessätze (5–360)</label><input type="number" id="sm-ts" data-sm="ts" min="5" max="360" step="1" value="${s.ts}"></div><div><label class="l" for="sm-th">Höhe eines Tagessatzes in €</label><input type="number" id="sm-th" data-sm="th" min="1" max="30000" step="1" value="${s.th}"></div></div><p class="small" style="margin:6px 0 0">Tipp: Die Anzahl spiegelt die Schuld, die Höhe richtet sich nach dem Nettoeinkommen (S. 100 f., M7).</p>`
+  :s.type==='f'?`<div class="smgrid"><div><label class="l" for="sm-mo">Dauer in Monaten (1–60)</label><input type="number" id="sm-mo" data-sm="mo" min="1" max="60" step="1" value="${s.mo}"></div><div><span class="l">Bewährung?</span><div class="chips" style="margin:0"><button class="chip" data-bew="j" aria-pressed="${s.bew==='j'}">mit Bewährung</button><button class="chip" data-bew="n" aria-pressed="${s.bew==='n'}">ohne Bewährung</button></div></div></div>`
+  :'<p class="small" style="margin:6px 0 0">Wählen Sie zuerst die Strafart.</p>';
+ smRes()};
+$('smtype').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;st.sm.type=b.dataset.st;save();renderSm()});
+$('smform').addEventListener('input',e=>{const k=e.target.dataset.sm;if(!k)return;st.sm[k]=e.target.value;save();smRes()});
+$('smform').addEventListener('click',e=>{const b=e.target.closest('[data-bew]');if(!b)return;st.sm.bew=b.dataset.bew;save();renderSm()});
+$('smbeg').value=st.smbeg;$('smbeg').addEventListener('input',e=>{st.smbeg=e.target.value;save();renderTabs()});
+$('chk-smbeg').addEventListener('click',()=>{const r=plaus(st.smbeg,[
+ {re:/beleidig|provo|streit|parklücke|beweggr|motiv|anlass/,label:'Beweggründe und Anlass der Tat',hint:'die Beweggründe und den Anlass (Streit, Beleidigung)'},
+ {re:/schürf|folge|auswirkung|leicht|gering|verletzung/,label:'Auswirkungen der Tat',hint:'die verschuldeten Auswirkungen der Tat (Art der Verletzung)'},
+ {re:/vorstraf|vorleben|nicht vorbestraft|erstmal|unbescholten/,label:'Vorleben des Täters',hint:'das Vorleben des Täters (keine Vorstrafen)'},
+ {re:/gestand|geständnis|einräum|eingeräumt|reue|nach der tat|verhalten/,label:'Verhalten nach der Tat',hint:'sein Verhalten nach der Tat (Geständnis)'},
+ {re:/einkommen|rente|1\.?800|tagessatz|alter|verhältnisse/,label:'persönliche und wirtschaftliche Verhältnisse',hint:'seine persönlichen und wirtschaftlichen Verhältnisse'}],30);
+ if(!smValid())r[1]='Legen Sie oben zuerst einen Urteilsvorschlag im Strafrahmen fest. '+r[1];showPl('smbegfb',r)});
+
+/* Station 4 */
+const renderArgs=()=>{let n=0;$('args').innerHTML=ARGS.map(a=>{const v=st.args[a[0]],ok=v===a[2];if(st.argschk&&ok)n++;
+ return `<div class="item" data-r="${a[0]}"><span>${a[1]}${st.argschk&&v?` <b style="color:var(--${ok?'ok':'bad'})">${ok?'✓':'✗'}</b>`:''}</span><div class="chips"><button class="chip c-verg" data-v="p" aria-pressed="${v==='p'}">für Strafbarkeit</button><button class="chip c-owi" data-v="e" aria-pressed="${v==='e'}">für Entkriminalisierung</button></div></div>`}).join('');
+ $('argscore').textContent=st.argschk?n+' von 8 richtig':'';renderTabs()};
+$('args').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;st.args[b.closest('[data-r]').dataset.r]=b.dataset.v;st.argschk=false;save();renderArgs()});
+$('chk-args').addEventListener('click',()=>{st.argschk=true;save();renderArgs()});
+const renderModel=()=>{$('model').innerHTML=MODELS.map(m=>`<button class="chip" data-m="${m[0]}" aria-pressed="${st.model===m[0]}">${m[1]}</button>`).join('');
+ const m=MODELS.find(x=>x[0]===st.model);$('modelinfo').innerHTML=m?`<div class="info"><h4>${m[1]}</h4>${m[2]}</div>`:'';if(m&&st.tab==='s4')mark(m[3],'Schwarzfahren','Station 5: Ihr Modell – '+m[1]);renderTabs()};
+$('model').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;st.model=b.dataset.m;save();renderModel()});
+$('starters').innerHTML=STARTERS.map((s,i)=>`<button class="chip" data-s="${i}" style="font-weight:400;font-size:14px">${s.trim()} …</button>`).join('');
+$('starters').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const ta=$('stell');ta.value=(ta.value&&!/\s$/.test(ta.value)?ta.value+' ':ta.value)+STARTERS[+b.dataset.s];st.stell=ta.value;save();ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)});
+$('stell').value=st.stell;$('stell').addEventListener('input',e=>{st.stell=e.target.value;save();renderTabs()});
+$('chk-stell').addEventListener('click',()=>{const r=plaus(st.stell,[
+ {re:/straftat|ordnungswidrig|entkriminal|streich|bußgeld|zivilrecht|beförderungsentgelt|beibehalt|bleiben/,label:'eine klare Position',hint:'eine klare Position (Straftat, Ordnungswidrigkeit oder nur zivilrechtlich)'},
+ {re:/letzte mittel|ultima|gering|ersatzfreiheit|arm|kosten|justiz|abschreck|wiederhol|betrug|fahrgäst|gerecht|schaden/,label:'Sachargumente',hint:'mindestens ein Sachargument aus der Liste oder aus den aktuellen Informationen'},
+ {re:/zwar|aber|jedoch|dagegen|allerdings|einerseits|andererseits/,label:'Gegenargument',hint:'ein Gegenargument, das Sie entkräften'}],25);
+ if(!st.model)r[1]='Wählen Sie zuerst oben ein Modell. '+r[1];showPl('stellfb',r)});
+
+/* Ziel */
+const renderFinal=()=>{let n=0;$('final').innerHTML=CASES.map((c,i)=>{const v=st.fin[c.id],ok=v===c.c;if(st.finchk&&ok)n++;
+ return `<div class="item" data-c="${c.id}" style="grid-template-columns:1fr"><span>${i+1}. ${c.t}</span><div class="chips" style="justify-content:flex-start;margin:0">${['o','v','b'].map(k=>`<button class="chip ${CAT[k][2]}" data-f="${k}" aria-pressed="${v===k}">${CAT[k][0]}</button>`).join('')}</div>
+ ${st.finchk?`<div class="fb"><b class="${ok?'ok':'bad'}">${ok?'Richtig.':'Richtig wäre: '+CAT[c.c][0]+'.'}</b> ${c.e}</div>`:''}</div>`}).join('');
+ if(st.finchk){const g=CASES.filter(c=>st.gut[c.id]&&((st.gut[c.id]==='o')===(c.c==='o'))).length;$('finscore').textContent=n+' von 8 richtig';$('cmpbox').style.display='grid';$('cmp1').textContent=g+' / 8';$('cmp2').textContent=n+' / 8'}
+ else{$('finscore').textContent='';$('cmpbox').style.display='none'}renderTabs()};
+$('final').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const id=b.closest('[data-c]').dataset.c;st.fin[id]=b.dataset.f;st.finchk=false;const c=CASES.find(x=>x.id===id);mark(c.p,'Fall '+(CASES.indexOf(c)+1),'Ziel: '+c.t);save();renderFinal()});
+$('chk-final').addEventListener('click',()=>{if(Object.keys(st.fin).length<8){$('finscore').textContent='Bitte erst alle acht Fälle prüfen.';return}st.finchk=true;save();renderFinal()});
+$('exit').value=st.exit;$('boost').value=st.boost;
+$('exit').addEventListener('input',e=>{st.exit=e.target.value;save();renderTabs()});
+$('boost').addEventListener('input',e=>{st.boost=e.target.value;save()});
+$('chk-exit').addEventListener('click',()=>showPl('exitfb',plaus(st.exit,[
+ {re:/letzte mittel|ultima|massiv|eingriff|verhältnismäß|angemessen/,label:'Strafe als letztes Mittel',hint:'Strafe als „letztes Mittel“ des Rechtsstaats'},
+ {re:/schwer|gering|rechtsgut|schaden|bagatell/,label:'Schwere des Verstoßes',hint:'die Schwere des Verstoßes bzw. das verletzte Rechtsgut'}])));
+
+/* Ergebnisse */
+const summary=()=>{const L=[];L.push('Bußgeld oder Strafe? – Ergebnisse','');
+ L.push('START: Strafe als letztes Mittel: '+(st.ultima||'–'));L.push('Bauchgefühl: '+CASES.map((c,i)=>(i+1)+'='+(st.gut[c.id]==='o'?'OWi':st.gut[c.id]==='s'?'Straftat':'–')).join(', '),'Unterschied OWi/Straftat: '+(st.why||'–'));
+ L.push('','STATION 1 (Raser): Warum unzureichend (M4): '+(st.ra||'–'),'Begründung mit Strafzwecken: '+(st.rb||'–'));
+ L.push('','STATION 2: Vergehen/Verbrechen '+THR.filter(x=>st.thr[x.id]?.ok).length+'/'+THR.length+' richtig','Begründung § 224/§ 249: '+(st.s2q||'–'));
+ L.push('','STATION 3: Leiter '+st.lad.filter((id,i)=>id===LAD[i][0]).length+'/6 richtig','Geldstrafe und Ersatzfreiheitsstrafe: '+(st.s3q||'–'));
+ const so=smOut(),sm=st.sm;
+ L.push('','STATION 4 (Aufbau der Straftat): Zuordnung '+TSORT.filter(a=>st.sort[a[0]]===a[2]).length+'/'+TSORT.length+' richtig','Schema: '+Object.keys(TCAT).map(k=>TCAT[k]+' = '+(st.tdef[k]||'–')).join('; '),'Strafbarkeitsprüfung: '+(st.tatpr||'–'),
+  'Urteilsvorschlag: '+(so.ok?(sm.type==='g'?sm.ts+' Tagessätze zu je '+sm.th+' €':sm.mo+' Monate Freiheitsstrafe '+(sm.bew==='j'?'auf':'ohne')+' Bewährung'):'–'),'Begründung (§ 46 StGB): '+(st.smbeg||'–'));
+ const m=MODELS.find(x=>x[0]===st.model);L.push('','STATION 5: Argumente '+ARGS.filter(a=>st.args[a[0]]===a[2]).length+'/8 richtig; Modell: '+(m?m[1]:'–'),'Stellungnahme: '+(st.stell||'–'));
+ L.push('','ZIEL: '+CASES.filter(c=>st.fin[c.id]===c.c).length+'/8 Fälle richtig geprüft','Exit-Ticket: '+(st.exit||'–'));if(st.boost)L.push('','ABITUR-BOOSTER: '+st.boost);return L.join('\n')};
+$('copy').addEventListener('click',async()=>{const t=summary(),box=$('copybox');box.value=t;
+ try{await navigator.clipboard.writeText(t);$('copymsg').textContent='Kopiert. Fügen Sie den Text jetzt in Ihre Abgabe ein.';box.style.display='none'}
+ catch(e){box.style.display='block';box.focus();box.select();$('copymsg').textContent='Automatisches Kopieren ist hier gesperrt: Text unten markieren und kopieren.'}});
+let armed=false;$('reset').addEventListener('click',()=>{if(!armed){armed=true;$('reset').textContent='Wirklich alles löschen?';setTimeout(()=>{armed=false;$('reset').textContent='Alles zurücksetzen'},4000);return}
+ try{localStorage.removeItem(KEY)}catch(e){}location.hash='start';location.reload()});
+
+/* Init */
+Object.keys(BOOK).forEach(renderBook);renderGut();renderRace();renderThr();renderLad();renderDef();renderSort();renderSm();renderArgs();renderModel();renderFinal();
+const h=location.hash.slice(1);show(TABS.some(t=>t[0]===h)?h:st.tab||'start',false);
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(TABS.some(t=>t[0]===k)&&k!==st.tab)show(k)});
+}
+</script>
+</body>
+</html>
