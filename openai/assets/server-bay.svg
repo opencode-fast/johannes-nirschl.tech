@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#7b9ab2"/>
+      <stop offset=".04" stop-color="#385168"/>
+      <stop offset=".32" stop-color="#21374c"/>
+      <stop offset=".84" stop-color="#152737"/>
+      <stop offset="1" stop-color="#060d17"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#0e1726"/>
+      <stop offset=".2" stop-color="#3d596f"/>
+      <stop offset=".3" stop-color="#213042"/>
+      <stop offset="1" stop-color="#0a1422"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#00ffcd" stop-opacity=".85"/>
+      <stop offset=".3" stop-color="#00eca9" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#00eca9" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="mesh" patternUnits="userSpaceOnUse" width="28" height="16">
+      <rect width="28" height="16" fill="#192b3f"/>
+      <path d="M-7 0l4-7h6l4 7-4 7h-6zM7 8l4-7h6l4 7-4 7h-6zM21 0l4-7h6l4 7-4 7h-6zM-7 16l4-7h6l4 7-4 7h-6zM21 16l4-7h6l4 7-4 7h-6z" fill="#030911"/>
+    </pattern>
+    <g id="drive">
+      <rect width="160" height="124" rx="8" fill="#060d1b" stroke="#44647c" stroke-width="3"/>
+      <rect x="10" y="13" width="140" height="88" rx="5" fill="url(#steel)"/>
+      <rect x="28" y="26" width="104" height="58" fill="url(#mesh)"/>
+      <path d="M20 97h120" stroke="#637584" stroke-width="4"/>
+      <path d="M56 112h49" stroke="#334862" stroke-width="9"/>
+    </g>
+    <g id="blade">
+      <rect x="36" y="5" width="952" height="163" rx="10" fill="url(#steel)"/>
+      <rect x="58" y="18" width="103" height="132" rx="6" fill="#0c1523"/>
+      <circle cx="109" cy="67" r="22" fill="#020b12" stroke="#6bdeff" stroke-width="8"/>
+      <path d="M85 114h46" stroke="#3b5064" stroke-width="11"/>
+      <use xlink:href="#drive" x="185" y="22"/>
+      <use xlink:href="#drive" x="361" y="22"/>
+      <use xlink:href="#drive" x="537" y="22"/>
+      <use xlink:href="#drive" x="713" y="22"/>
+      <path d="M908 28v112m15-112v112m15-112v112m15-112v112" stroke="#020916" stroke-width="8"/>
+    </g>
+    <g id="led">
+      <ellipse rx="87" ry="50" fill="url(#light)"/>
+      <rect x="-24" y="-6" width="48" height="12" rx="4" fill="#96ffce"/>
+    </g>
+    <g id="pair">
+      <use xlink:href="#blade"/>
+      <use xlink:href="#blade" y="172"/>
+      <use xlink:href="#led" x="265" y="134"/>
+      <use xlink:href="#led" x="617" y="134"/>
+      <use xlink:href="#led" x="793" y="134"/>
+      <use xlink:href="#led" x="441" y="306"/>
+      <use xlink:href="#led" x="617" y="306"/>
+      <path d="M85 114h46m638 192h48" stroke="#ffaf41" stroke-width="12"/>
+    </g>
+  </defs>
+  <rect width="1024" height="1024" fill="#020711"/>
+  <use xlink:href="#pair"/>
+  <use xlink:href="#pair" transform="translate(1024 342) scale(-1 1)"/>
+  <use xlink:href="#pair" y="684"/>
+  <path d="M0 0h36v1024H0zM988 0h36v1024h-36z" fill="url(#rim)"/>
+</svg>

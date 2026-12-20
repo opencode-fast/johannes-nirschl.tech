@@ -1,0 +1,634 @@
+@font-face {
+  font-family: 'QuestAnton';
+  src: url('../../assets/anton.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'QuestBarlow';
+  src: url('../../assets/barlow.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'QuestCondensed';
+  src: url('../../assets/condensed.woff2') format('woff2');
+  font-weight: 500 800;
+  font-display: swap;
+}
+
+.quest-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  overflow: hidden;
+  background: #060910;
+  color: #f4f7fb;
+  font-family: 'QuestBarlow', system-ui, -apple-system, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.quest-overlay *,
+.quest-overlay *::before,
+.quest-overlay *::after {
+  box-sizing: border-box;
+}
+
+.quest-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.quest-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Subtle cinematic vignette */
+.quest-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 52%, rgba(4, 7, 14, 0.56) 100%);
+  z-index: 2;
+}
+
+/* Letterbox cinema bars during 2.4s intro cutscenes */
+.quest-cinema-top,
+.quest-cinema-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: #030508;
+  z-index: 20;
+  transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.quest-cinema-top {
+  top: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.quest-cinema-bottom {
+  bottom: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.quest-overlay[data-phase='cutscene'] .quest-cinema-top,
+.quest-overlay[data-phase='cutscene'] .quest-cinema-bottom {
+  height: clamp(54px, 11vh, 96px);
+}
+
+.quest-cutscene-caption {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(16px, 3vh, 30px);
+  transform: translateX(-50%);
+  z-index: 24;
+  text-align: center;
+  width: min(860px, 90vw);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.quest-overlay[data-phase='cutscene'] .quest-cutscene-caption {
+  opacity: 1;
+}
+.quest-cutscene-caption small {
+  display: block;
+  font-family: 'QuestCondensed', sans-serif;
+  letter-spacing: 0.22em;
+  font-size: 12px;
+  color: var(--quest-accent, #42ffad);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.quest-cutscene-caption strong {
+  font-family: 'QuestAnton', Impact, sans-serif;
+  font-size: clamp(22px, 3.2vw, 36px);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
+}
+
+.quest-skip-pill {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 28;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  background: rgba(10, 14, 24, 0.72);
+  backdrop-filter: blur(12px);
+  color: #f4f7fb;
+  font-family: 'QuestCondensed', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.quest-overlay[data-phase='cutscene'] .quest-skip-pill {
+  display: inline-flex;
+}
+.quest-skip-pill kbd {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 11px;
+}
+
+/* Top Glassmorphic AAA HUD Bar */
+.quest-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 20px;
+}
+.quest-overlay[data-phase='cutscene'] .quest-hud {
+  opacity: 0;
+}
+
+.quest-topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.quest-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px 9px 10px;
+  border-radius: 14px;
+  background: rgba(9, 13, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+}
+.quest-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1.5px solid var(--quest-accent, #42ffad);
+  background: #0d1320;
+  flex-shrink: 0;
+}
+.quest-identity small {
+  display: block;
+  font-family: 'QuestCondensed', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--quest-accent, #42ffad);
+  text-transform: uppercase;
+}
+.quest-identity h2 {
+  margin: 0;
+  font-family: 'QuestAnton', Impact, sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.quest-center-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 240px;
+}
+.quest-stat-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.quest-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(9, 13, 22, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  font-family: 'QuestCondensed', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.quest-pill strong {
+  color: var(--quest-accent, #42ffad);
+  font-weight: 800;
+}
+
+.quest-timer-track {
+  width: min(320px, 42vw);
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.quest-timer-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--quest-accent, #42ffad), #ffffff);
+  transition: background 0.2s ease;
+}
+
+.quest-controls-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+.quest-icon-btn {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(9, 13, 22, 0.72);
+  backdrop-filter: blur(12px);
+  color: #f4f7fb;
+  cursor: pointer;
+  font-family: 'QuestCondensed', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+}
+.quest-icon-btn:hover {
+  border-color: var(--quest-accent, #42ffad);
+  background: rgba(18, 25, 42, 0.88);
+}
+.quest-icon-btn[aria-pressed='true'] {
+  border-color: var(--quest-accent, #42ffad);
+  color: var(--quest-accent, #42ffad);
+}
+.quest-cam-btn {
+  width: auto;
+  min-width: 44px;
+  padding: 0 11px;
+  letter-spacing: 0.08em;
+}
+.quest-cam-btn[aria-pressed='true'] {
+  border-color: #42ffad;
+  background: rgba(16, 48, 36, 0.88);
+  color: #42ffad;
+  box-shadow: 0 0 14px rgba(66, 255, 173, 0.4);
+  animation: quest-cam-pulse 1.8s ease-in-out infinite;
+}
+@keyframes quest-cam-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 10px rgba(66, 255, 173, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(66, 255, 173, 0.72);
+  }
+}
+
+/* Mid-screen dynamic feedback flash banner */
+.quest-callout {
+  position: fixed;
+  left: 50%;
+  top: 22%;
+  transform: translate(-50%, -10px) scale(0.95);
+  z-index: 15;
+  font-family: 'QuestAnton', Impact, sans-serif;
+  font-size: clamp(26px, 4.2vw, 48px);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.85), 0 0 22px var(--callout-color, rgba(66, 255, 173, 0.6));
+  color: var(--callout-color, #42ffad);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.quest-callout.visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+/* Screen-edge impact strobe flash */
+.quest-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 11;
+  opacity: 0;
+  background: var(--flash-color, #42ffad);
+  transition: opacity 0.25s ease;
+}
+
+/* Bottom bar & interactive quest controls */
+.quest-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.quest-hint {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(8, 12, 20, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  font-family: 'QuestCondensed', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(244, 247, 251, 0.88);
+}
+
+/* Custom slot for per-quest controls (pose strip, boost pads, dual meters) */
+.quest-custom-top {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 4px;
+}
+.quest-custom-bottom {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: auto;
+  max-width: 1140px;
+}
+
+/* Dual balance meters (Dario) */
+.quest-dual-meters {
+  display: flex;
+  gap: 14px;
+  width: min(560px, 86vw);
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(9, 13, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+}
+.quest-meter {
+  flex: 1;
+}
+.quest-meter-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  white-space: nowrap;
+  font-family: 'QuestCondensed', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.quest-meter-bar {
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.quest-meter-fill {
+  height: 100%;
+  width: 60%;
+  border-radius: 999px;
+  transition: width 0.12s linear;
+}
+
+/* Pose Selector Strip (Jensen) */
+.quest-pose-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(9, 13, 22, 0.78);
+  backdrop-filter: blur(12px);
+  color: #e9eff8;
+  font-family: 'QuestCondensed', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.quest-pose-btn kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  width: auto;
+  height: 22px;
+  padding: 0 7px;
+  white-space: nowrap;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.quest-pose-btn.active {
+  border-color: #42ffad;
+  background: rgba(16, 48, 36, 0.9);
+  color: #42ffad;
+  box-shadow: 0 0 18px rgba(66, 255, 173, 0.35);
+  transform: translateY(-2px);
+}
+.quest-pose-btn.target {
+  border-color: #ffdd57;
+  box-shadow: 0 0 14px rgba(255, 221, 87, 0.28);
+}
+
+/* Result cinematic overlay */
+.quest-result {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 8, 14, 0.62);
+  backdrop-filter: blur(10px);
+}
+.quest-overlay[data-phase='result'] .quest-result {
+  display: flex;
+}
+.quest-result-card {
+  width: min(490px, 90vw);
+  padding: 28px 30px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(16, 22, 36, 0.94), rgba(8, 11, 18, 0.96));
+  border: 1.5px solid var(--result-color, #42ffad);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 40px rgba(66, 255, 173, 0.16);
+  text-align: center;
+}
+.quest-result-card small {
+  font-family: 'QuestCondensed', sans-serif;
+  letter-spacing: 0.24em;
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--result-color, #42ffad);
+}
+.quest-result-card h3 {
+  margin: 8px 0 10px;
+  font-family: 'QuestAnton', Impact, sans-serif;
+  font-size: clamp(32px, 5vw, 44px);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.02;
+}
+.quest-result-card p {
+  margin: 0 0 18px;
+  color: rgba(232, 239, 248, 0.85);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.quest-result-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.quest-result-stat {
+  padding: 10px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.quest-result-stat span {
+  display: block;
+  font-family: 'QuestCondensed', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: rgba(232, 239, 248, 0.62);
+  text-transform: uppercase;
+}
+.quest-result-stat strong {
+  font-family: 'QuestAnton', Impact, sans-serif;
+  font-size: 22px;
+  color: #ffffff;
+}
+.quest-result-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.quest-btn-primary,
+.quest-btn-secondary {
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-family: 'QuestCondensed', sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.1s ease, filter 0.15s ease;
+}
+.quest-btn-primary {
+  background: var(--result-color, #42ffad);
+  color: #061014;
+}
+.quest-btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #f4f7fb;
+}
+.quest-btn-primary:hover,
+.quest-btn-secondary:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+/* Optional mini webcam preview for standalone mode */
+.quest-cam-pip {
+  position: fixed;
+  left: 18px;
+  bottom: 148px;
+  width: 204px;
+  aspect-ratio: 4/3;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid rgba(100, 232, 255, 0.5);
+  background: #06090f;
+  z-index: 16;
+  display: none;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.quest-cam-pip.active {
+  display: block;
+}
+.quest-cam-pip.tracked {
+  border-color: #42ffad;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 20px rgba(66, 255, 173, 0.38);
+}
+.quest-cam-pip video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  transform: scaleX(-1);
+}
+.quest-cam-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.quest-cam-status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 4px 8px;
+  background: rgba(6, 9, 15, 0.78);
+  backdrop-filter: blur(6px);
+  font-family: 'QuestCondensed', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e9eff8;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .quest-topbar {
+    flex-wrap: wrap;
+  }
+  .quest-center-stats {
+    order: 3;
+    width: 100%;
+  }
+  .quest-pose-btn {
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+}

@@ -1,0 +1,106 @@
+#camera[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+#preview {
+  position: fixed;
+  z-index: 960;
+  left: 2vw;
+  bottom: 7vh;
+  width: min(22vw, 235px);
+  aspect-ratio: 4/3;
+  background: #080d1c;
+  border: 1px solid #fff4;
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+#preview.is-tracking {
+  border-color: #64e8ff;
+  box-shadow: 0 0 18px #64e8ff44, inset 0 0 10px #64e8ff22;
+}
+body[data-mode='menu'] #preview {
+  left: auto;
+  right: var(--pad);
+  bottom: 10vh;
+}
+body[data-mode='intro'] #preview {
+  left: auto;
+  right: 18px;
+  bottom: 8.5vh;
+  width: min(15vw, 178px);
+}
+body[data-mode='challenge'] #preview {
+  left: 18px;
+  bottom: 132px;
+  width: min(17vw, 196px);
+}
+#preview video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  transform: scaleX(-1);
+}
+#preview canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+#preview button {
+  position: absolute;
+  z-index: 2;
+  top: 2px;
+  right: 2px;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+}
+#preview output {
+  position: absolute;
+  z-index: 2;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+  padding: 4px;
+  background: #070c1ec9;
+  color: var(--accent);
+  font: 800 14px Condensed;
+}
+@media (pointer: coarse), (max-width: 800px) {
+  #preview {
+    width: min(27vw, 170px);
+    bottom: 22vh;
+  }
+  #preview output {
+    font-size: 11px;
+  }
+}
+@media (max-aspect-ratio: 9/10) {
+  body[data-mode='menu'] #preview,
+  body[data-mode='intro'] #preview {
+    bottom: auto;
+    top: 12vh;
+  }
+  #tools {
+    gap: 4px;
+  }
+  #brand {
+    font-size: 15px;
+    gap: 6px;
+  }
+  #brand svg {
+    width: 26px;
+  }
+}
+@media (max-width: 450px) {
+  body[data-mode='drive'] #full {
+    display: none;
+  }
+}

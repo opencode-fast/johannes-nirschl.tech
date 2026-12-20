@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="board">
+      <stop stop-color="#071424"/>
+      <stop offset=".5" stop-color="#103038"/>
+      <stop offset="1" stop-color="#071424"/>
+    </linearGradient>
+    <g id="traces" fill="none" stroke="#28737b" stroke-width="5">
+      <path d="M0 0v180l70 70v200l-70 70v504M22 0v170l70 70v220l-70 70v494M44 0v160l70 70v240l-70 70v484"/>
+      <path d="M66 0v150l70 70v260l-70 70v474" stroke="#43abb2"/>
+      <path d="M88 0v140l70 70v280l-70 70v464"/>
+      <path d="M110 0v126l90 90M110 1024V575l90-90" stroke="#ad8054"/>
+      <circle cx="200" cy="216" r="10" stroke="#eeac62"/>
+      <circle cx="200" cy="485" r="10" stroke="#eeac62"/>
+    </g>
+    <g id="chip">
+      <path d="M32 0h166m-166 212h166" stroke="#917c68" stroke-dasharray="7 7" stroke-width="34"/>
+      <rect width="230" height="212" fill="#010611"/>
+      <rect width="222" height="204" fill="#101d2d" stroke="#354658" stroke-width="4"/>
+      <circle cx="24" cy="26" r="8" fill="#728196"/>
+      <path d="M58 90h106m-106 22h76" stroke="#364757" stroke-width="10"/>
+    </g>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#board)"/>
+  <use xlink:href="#traces" x="42"/>
+  <use xlink:href="#traces" transform="translate(507 1024) rotate(180)"/>
+  <use xlink:href="#traces" x="559"/>
+  <use xlink:href="#traces" transform="translate(982 1024) rotate(180)"/>
+  <use xlink:href="#chip" x="155" y="685"/>
+  <use xlink:href="#chip" x="670" y="130"/>
+</svg>

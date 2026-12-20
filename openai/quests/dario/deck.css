@@ -1,0 +1,399 @@
+.dario {
+  --red: #ff6c83;
+  --blue: #49f4ee;
+  touch-action: none;
+}
+.dario [hidden] {
+  display: none !important;
+}
+.dario button {
+  min-height: 0;
+  touch-action: manipulation;
+}
+.dario .quest-icon-btn {
+  padding: 0;
+}
+.dario .quest-btn-primary:hover,
+.dario .quest-btn-primary:focus-visible {
+  background: white;
+  color: #061014;
+}
+.dario .quest-result-stat span {
+  letter-spacing: 0.06em;
+}
+.dario .quest-cutscene-caption strong {
+  font-size: clamp(18px, 3.2vw, 36px);
+}
+.dario .quest-title {
+  transform: none;
+}
+.dario .quest-skip-pill {
+  bottom: auto;
+  top: 16px;
+}
+.dario[data-phase='cutscene'] .quest-hud {
+  visibility: hidden;
+}
+.dario .quest-center-stats {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.dario .quest-timer-track {
+  display: none;
+}
+.dario .quest-custom-top {
+  position: absolute;
+  top: 65px;
+  left: 0;
+  align-items: center;
+  flex-direction: column;
+  gap: 7px;
+}
+.dario .quest-dual-meters {
+  width: min(520px, 60vw);
+  border-radius: 8px;
+  padding: 8px 13px;
+  gap: 20px;
+}
+.dario .quest-meter {
+  color: var(--ink-lane);
+}
+.dario .quest-meter-head {
+  font-size: 15px;
+  letter-spacing: 0.06em;
+}
+.dario .quest-meter-head span:last-child {
+  color: #eee;
+}
+.dario .urgent span:last-child {
+  color: #ffcc69;
+}
+.dario .quest-meter-bar {
+  height: 6px;
+}
+.dario .quest-meter-fill {
+  background: currentColor;
+}
+.dario .dispatch {
+  font:
+    700 clamp(15px, 2.2vh, 23px) QuestBarlow,
+    sans-serif;
+  text-shadow: 0 2px 6px #000;
+  text-align: center;
+  max-width: 94vw;
+  padding: 4px 12px;
+  background: #0c081eaa;
+  border-radius: 5px;
+}
+.dario .quest-custom-bottom {
+  width: min(520px, 95vw);
+  gap: 11px;
+}
+.dario .pads {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.dario .pads button {
+  --side: var(--red);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid currentColor;
+  border-radius: 9px;
+  background: #120e21ed;
+  color: var(--side);
+  height: clamp(42px, 6.4vh, 64px);
+  font:
+    800 clamp(16px, 2.4vh, 23px) QuestCondensed,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.dario .pads button:last-child {
+  --side: var(--blue);
+}
+.dario .pads button:nth-child(2) {
+  --side: white;
+}
+.dario .pads button.gold {
+  --side: #ffcc59;
+}
+.dario .pads button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.dario .pads button[aria-pressed='true'],
+.dario .pads button:active,
+.dario .pads button.gold:enabled {
+  background: var(--side);
+  color: #130f26;
+  box-shadow: 0 0 26px color-mix(in srgb, var(--side) 35%, transparent);
+}
+.dario .pads kbd {
+  font: 700 13px QuestCondensed;
+  margin: 0;
+  border: 1px solid;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.dario .timing {
+  width: 100%;
+  height: 9px;
+  position: relative;
+  background: #ffffff40;
+  border-radius: 4px;
+}
+.dario .timing div {
+  position: absolute;
+  height: 100%;
+  background: #ffbd3c;
+  box-shadow: 0 0 12px #ffae3566;
+}
+.dario .timing i {
+  position: absolute;
+  top: -5px;
+  width: 4px;
+  height: 19px;
+  background: white;
+  box-shadow: 0 0 5px black;
+}
+.dario .quest-hint {
+  letter-spacing: 0.07em;
+  text-align: center;
+  background: #090816e0;
+}
+.dario .instructions {
+  position: fixed;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(480px, 91vw);
+  text-align: center;
+  background: linear-gradient(140deg, #281829f5, #0d0f20f7);
+  border: 1px solid #ffbd9566;
+  border-radius: 16px;
+  padding: clamp(16px, 3vh, 32px);
+  box-shadow: 0 24px 80px #020111cc;
+}
+.dario .instructions small {
+  color: var(--quest-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font: 800 13px QuestCondensed;
+}
+.dario .instructions h3 {
+  margin: 6px 0 10px;
+  text-transform: uppercase;
+  font: 400 clamp(22px, 4vh, 36px) QuestAnton;
+}
+.dario .instructions p {
+  font: 600 clamp(15px, 2.1vh, 18px)/1.35 QuestBarlow;
+  margin: 8px auto 16px;
+  max-width: 38ch;
+}
+.dario .instructions button {
+  background: var(--quest-accent);
+  margin: auto;
+}
+.dario:not([data-phase='play']) :is(.pads, .timing, .quest-custom-top, .quest-center-stats) {
+  display: none;
+}
+.dario .quest-cam-pip canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dario .quest-cam-pip video {
+  object-fit: fill;
+}
+body[data-mode='dario'] #preview,
+.dario .quest-cam-pip {
+  z-index: 910;
+  width: min(18vw, 190px);
+  bottom: 3vh;
+  left: 2vw;
+}
+body[data-mode='dario'] #preview output {
+  font-size: 12px;
+}
+@media (max-width: 930px), (max-height: 670px) {
+  .dario .quest-hud {
+    padding: 9px;
+    gap: 5px;
+  }
+  .dario .quest-identity {
+    padding: 4px 8px;
+    gap: 6px;
+  }
+  .dario .quest-badge {
+    width: 30px;
+    height: 30px;
+  }
+  .dario .quest-title {
+    font-size: 16px;
+  }
+  .dario .quest-identity small {
+    font-size: 10px;
+  }
+  .dario .quest-custom-top {
+    top: 48px;
+    gap: 3px;
+  }
+  .dario .quest-dual-meters {
+    width: min(460px, 94vw);
+    padding: 5px 10px;
+  }
+  .dario .quest-meter-head {
+    font-size: 13px;
+  }
+  .dario .quest-bottom {
+    gap: 6px;
+  }
+  .dario .quest-hint {
+    font-size: 12px;
+    padding: 4px 9px;
+  }
+  .dario .quest-icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+  body[data-mode='dario'] #preview,
+  .dario .quest-cam-pip {
+    bottom: 23vh;
+    width: min(18vw, 125px);
+  }
+}
+@media (max-width: 720px) {
+  .dario .quest-topbar {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .dario .quest-identity {
+    display: none;
+  }
+  .dario .quest-center-stats {
+    order: 0;
+    position: static;
+    transform: none;
+    min-width: 0;
+    align-items: start;
+    width: auto;
+  }
+  .dario .quest-stat-row,
+  .dario .quest-controls-bar {
+    gap: 4px;
+  }
+  .dario .quest-pill {
+    padding: 7px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .dario .quest-controls-bar {
+    margin-left: auto;
+  }
+  .dario .quest-meter-head {
+    letter-spacing: 0.02em;
+  }
+  .dario .pads button {
+    padding: 0 5px;
+  }
+  .dario .pads kbd {
+    display: none;
+  }
+  .dario .quest-result-card {
+    padding: 18px;
+  }
+  .dario .quest-result-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .dario .quest-result-actions button {
+    padding: 11px;
+    font-size: 12px;
+  }
+  body[data-mode='dario'] #preview,
+  .dario .quest-cam-pip {
+    width: 25vw;
+    bottom: 18vh;
+  }
+  body[data-mode='dario'] #preview output {
+    display: none;
+  }
+  body[data-mode='dario']:has(.dario:is([data-phase='ready'], [data-phase='paused'])) #preview,
+  .dario:is([data-phase='ready'], [data-phase='paused']) .quest-cam-pip {
+    bottom: auto;
+    top: 9vh;
+    width: min(25vw, 20vh);
+  }
+}
+@media (max-height: 530px) {
+  .dario .quest-stat-row {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .dario .quest-result {
+    overflow: auto;
+    align-items: safe center;
+  }
+  .dario .quest-result-card {
+    padding: 12px;
+  }
+  .dario .instructions {
+    padding: 12px;
+    top: 51%;
+  }
+  .dario .instructions p {
+    font-size: 14px;
+    margin: 5px auto 8px;
+  }
+  .dario .instructions small,
+  .dario .quest-identity {
+    display: none;
+  }
+  .dario .quest-center-stats {
+    position: static;
+    transform: none;
+    align-items: start;
+    min-width: 0;
+  }
+  .dario .quest-dual-meters {
+    width: min(46vw, 390px);
+  }
+  .dario .quest-custom-top {
+    top: 2px;
+  }
+  .dario .quest-meter-head {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+  .dario .dispatch {
+    font-size: 14px;
+  }
+  .dario .quest-hint {
+    font-size: 10px;
+  }
+  .dario .quest-custom-bottom {
+    width: 55vw;
+    gap: 6px;
+  }
+  .dario .pads button {
+    height: 34px;
+    padding: 0 4px;
+  }
+  .dario .quest-hud {
+    padding: 5px;
+  }
+  .dario .quest-icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .dario .quest-pill {
+    font-size: 11px;
+    padding: 6px;
+  }
+}

@@ -1,0 +1,61 @@
+// Shared 5-pose definitions for Jensen "Firewall Cutout" (single source of truth for avatar, walls, HUD & Motion Lab)
+
+export const POSES = [
+  {
+    index: 0,
+    id: 'jacket_t',
+    name: 'T-Pose GPU Wings',
+    shortName: 'GPU Wings',
+    keyLabel: '1 / A',
+    keys: ['Digit1', 'Numpad1', 'KeyA', 'ArrowLeft'],
+    color: '#42ffad',
+    hex: 0x42ffad,
+    callout: 'T-POSE GPU WINGS!',
+  },
+  {
+    index: 1,
+    id: 'chip_y',
+    name: 'Victory Y Keynote',
+    shortName: 'Victory Y',
+    keyLabel: '2 / W',
+    keys: ['Digit2', 'Numpad2', 'KeyW', 'ArrowUp'],
+    color: '#36e6ff',
+    hex: 0x36e6ff,
+    callout: 'VICTORY Y KEYNOTE!',
+  },
+  {
+    index: 2,
+    id: 'flamingo',
+    name: 'Flamingo Stock Balance',
+    shortName: 'Flamingo',
+    keyLabel: '3 / D',
+    keys: ['Digit3', 'Numpad3', 'KeyD', 'ArrowRight'],
+    color: '#b8ff42',
+    hex: 0xb8ff42,
+    callout: 'FLAMINGO BALANCE!',
+  },
+  {
+    index: 3,
+    id: 'gpu_split',
+    name: 'Blackwell Chip Reveal',
+    shortName: 'Chip Reveal',
+    keyLabel: '4 / Space',
+    keys: ['Digit4', 'Numpad4', 'Space'],
+    color: '#ffdd57',
+    hex: 0xffdd57,
+    callout: 'BLACKWELL REVEAL!',
+  },
+  {
+    index: 4,
+    id: 'throttle_squat',
+    name: 'Leather Jacket Power Crouch',
+    shortName: 'Power Crouch',
+    keyLabel: '5 / S',
+    keys: ['Digit5', 'Numpad5', 'KeyS', 'ArrowDown'],
+    color: '#ff8c42',
+    hex: 0xff8c42,
+    callout: 'POWER CROUCH!',
+  },
+]
+
+export const POSE_BY_ID = Object.fromEntries(POSES.map((p) => [p.id, p]))

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#111522" />
+    <title>AI CEO Simulator</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="ui/game.css" />
+    <link rel="stylesheet" href="story/intro.css" />
+    <link rel="stylesheet" href="controls/camera.css" />
+    <link rel="stylesheet" href="ui/challenge.css" />
+    <link rel="preload" as="fetch" href="assets/bus.glb" crossorigin />
+  </head>
+  <body data-mode="menu">
+    <div id="world"><canvas aria-label="3D stock market race"></canvas></div>
+    <div id="shade"></div>
+    <header>
+      <div id="brand">
+        <svg viewBox="0 0 36 32">
+          <path d="M1 27 13 5h6L7 27zm10 0L23 5h6L17 27zm10 0L33 5l3 6-9 16z" />
+        </svg>
+        MOTION LAB
+      </div>
+      <div id="tools">
+        <button
+          id="camera"
+          aria-label="Local camera controls"
+          title="Enable local camera controls"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24">
+            <rect x="2" y="6" width="13" height="12" rx="2" />
+            <path d="M15 10l7-4v12l-7-4z" />
+          </svg>
+        </button>
+        <button id="audio" aria-label="Mute audio" title="Toggle sound">
+          <svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8m3-11q7 7 0 14" /></svg>
+        </button>
+        <button id="settings" title="Game settings" aria-label="Game settings">
+          <svg viewBox="0 0 24 24">
+            <path d="M2 7h3m5 0h12M2 17h12m5 0h3" />
+            <circle cx="7.5" cy="7" r="2.5" />
+            <circle cx="16.5" cy="17" r="2.5" />
+          </svg>
+        </button>
+        <button id="full" aria-label="Fullscreen" title="Fullscreen">
+          <svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5" /></svg>
+        </button>
+        <button id="pause" aria-label="Pause" hidden>
+          <svg viewBox="0 0 24 24"><path d="M8 4v16m8-16v16" stroke-width="4" /></svg>
+        </button>
+      </div>
+    </header>
+    <main id="menu">
+      <h1>AI CEO<br /><span>SIMULATOR</span></h1>
+      <p>The stock is crashing. Your interview starts now.</p>
+      <button class="primary" id="start" disabled>
+        <svg viewBox="0 0 24 24"><path d="M5 2 22 12 5 22z" /></svg><span>Loading…</span><kbd>↵</kbd>
+      </button>
+      <button id="start-cam" type="button" disabled>
+        <svg viewBox="0 0 24 24">
+          <rect x="2" y="6" width="13" height="12" rx="2" />
+          <path d="M15 10l7-4v12l-7-4z" />
+        </svg>
+        <span>Play with Camera</span>
+      </button>
+      <button id="dario">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 1v22M1 12h22M4 4l16 16M20 4 4 20M2 8l20 8M16 2 8 22M8 2l8 20M2 16l20-8" />
+        </svg>
+        Dario Simulator
+      </button>
+      <div class="menu-links">
+        <button id="help">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 5h14l3 13q0 3-3 2l-4-4H9l-4 4q-3 1-3-2zM6 11h5M8.5 8.5v5M15 12h1m1-3h1" /></svg
+          >How to play
+        </button>
+        <a class="btn-link" href="./quests/">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10" />
+          </svg>
+          3D Quests
+        </a>
+      </div>
+    </main>
+    <footer id="ticker">
+      <b>MARKET FEED</b>
+      <div id="stocks"></div>
+    </footer>
+    <section id="intro" hidden>
+      <div>
+        <small id="stamp"></small>
+        <h2 id="line"></h2>
+      </div>
+      <button id="skip">Skip intro <kbd>Space</kbd></button>
+    </section>
+    <section id="drive" hidden>
+      <div id="stats"><strong id="price"></strong><strong id="tokens"></strong></div>
+      <div id="cam-hud" hidden><span id="cam-state"></span><div id="cam-gauge"><i id="cam-needle"></i></div></div>
+      <div id="progress"><div id="bar"></div></div>
+      <strong id="gate"></strong>
+      <div id="message" aria-live="polite"></div>
+      <div id="speed"></div>
+      <button class="steer" data-dir="-1" aria-label="Steer left">←</button>
+      <button class="steer" data-dir="1" aria-label="Steer right">→</button>
+    </section>
+    <section id="briefing" hidden></section>
+    <section id="challenge" hidden aria-label="Side quest"></section>
+    <aside id="preview" hidden>
+      <video playsinline webkit-playsinline muted autoplay></video><canvas></canvas><output></output>
+      <button aria-label="Close camera">×</button>
+    </aside>
+    <dialog id="preferences" aria-labelledby="prefHeading">
+      <form method="dialog">
+        <small>Driver profile</small>
+        <h2 id="prefHeading">Settings</h2>
+        <label>Play opening cinematic<input type="checkbox" name="intro" /></label>
+        <label>Classic car with suited CEO<input type="checkbox" name="classicCar" /></label>
+        <label>Voice narration<input type="checkbox" name="voice" /></label>
+        <label>Driving music<input type="checkbox" name="music" /></label>
+        <label
+          >Hand sensitivity<input type="range" min="0.5" max="1.5" step="0.05" name="sensitivity"
+        /></label>
+        <button class="primary">Done</button>
+      </form>
+    </dialog>
+    <dialog id="modal" aria-labelledby="heading">
+      <small id="kicker"></small>
+      <h2 id="heading"></h2>
+      <p id="description"></p>
+      <strong id="target"></strong>
+      <div id="actions"></div>
+    </dialog>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

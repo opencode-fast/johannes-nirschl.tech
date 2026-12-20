@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>AI CEO Simulator — 3D Side-Quest Hub</title>
+    <link rel="icon" href="data:," />
+    <style>
+      @font-face {
+        font-family: 'HubAnton';
+        src: url('../assets/anton.woff2') format('woff2');
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'HubBarlow';
+        src: url('../assets/barlow.woff2') format('woff2');
+        font-weight: 400 700;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'HubCondensed';
+        src: url('../assets/condensed.woff2') format('woff2');
+        font-weight: 600 800;
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: radial-gradient(circle at 20% 10%, #142228 0%, #090d14 48%, #05070b 100%);
+        color: #f3f7fb;
+        font-family: 'HubBarlow', system-ui, sans-serif;
+      }
+      .shell {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 24px 24px 20px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      header small {
+        display: block;
+        font-family: 'HubCondensed', sans-serif;
+        letter-spacing: 0.24em;
+        color: #42ffad;
+        font-size: 12px;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      h1 {
+        margin: 0;
+        font-family: 'HubAnton', Impact, sans-serif;
+        font-size: clamp(36px, 5vw, 56px);
+        font-weight: 400;
+        letter-spacing: 0.03em;
+        line-height: 1;
+        text-transform: uppercase;
+      }
+      header a {
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #f3f7fb;
+        text-decoration: none;
+        font-family: 'HubCondensed', sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-size: 13px;
+      }
+      header a:hover {
+        border-color: #42ffad;
+        color: #42ffad;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 22px;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        border-radius: 18px;
+        overflow: hidden;
+        background: linear-gradient(170deg, rgba(19, 25, 38, 0.92), rgba(9, 12, 19, 0.96));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+      }
+      .card:hover {
+        transform: translateY(-4px);
+        border-color: var(--accent);
+        box-shadow: 0 24px 56px rgba(0, 0, 0, 0.6), 0 0 28px var(--glow);
+      }
+      .art {
+        position: relative;
+        height: 200px;
+        background: #0b0f18;
+        overflow: hidden;
+      }
+      .art img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .art .tag {
+        position: absolute;
+        left: 14px;
+        top: 14px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: rgba(6, 9, 15, 0.8);
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        font-family: 'HubCondensed', sans-serif;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+      .body {
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+      }
+      .body h2 {
+        margin: 0 0 8px;
+        font-family: 'HubAnton', Impact, sans-serif;
+        font-size: 28px;
+        font-weight: 400;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+      .body p {
+        margin: 0 0 16px;
+        color: rgba(232, 240, 250, 0.78);
+        font-size: 14px;
+        line-height: 1.5;
+        flex: 1;
+      }
+      .controls {
+        margin-bottom: 16px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        font-family: 'HubCondensed', sans-serif;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        color: rgba(232, 240, 250, 0.86);
+        text-transform: uppercase;
+      }
+      .launch {
+        width: 100%;
+        padding: 13px 16px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--accent);
+        color: #060d10;
+        font-family: 'HubCondensed', sans-serif;
+        font-weight: 800;
+        font-size: 15px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: filter 0.15s ease;
+      }
+      .launch:hover {
+        filter: brightness(1.1);
+      }
+      .error-banner {
+        margin-top: 20px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: rgba(255, 65, 95, 0.14);
+        border: 1px solid #ff4d6d;
+        color: #ffb8c4;
+        display: none;
+      }
+      footer {
+        margin-top: 20px;
+        font-size: 12px;
+        color: rgba(220, 230, 245, 0.55);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div>
+          <small>Motion Lab · WebGL 2 PBR Arenas</small>
+          <h1>3D Side-Quest Hub</h1>
+        </div>
+        <a href="../">← Back to Stock Slope</a>
+      </header>
+
+      <div class="grid">
+        <article class="card" style="--accent: #42ffad; --glow: rgba(66, 255, 173, 0.22)">
+          <div class="art">
+            <img src="jensen/assets/badge.jpg" alt="Jensen Keynote Wall Badge" onerror="this.style.opacity='0.18'" />
+            <span class="tag">Quest 01 · GTC Keynote</span>
+          </div>
+          <div class="body">
+            <h2>Firewall Cutout</h2>
+            <p>
+              Step onto the obsidian GTC keynote stage. Brushed titanium walls with real extruded silhouette cutouts
+              accelerate straight at you — match the keynote persona pose or get thermal throttled.
+            </p>
+            <div class="controls">Keys 1–5 · W/A/S/D/Space · Motion Lab Full-Body Scan</div>
+            <button class="launch" data-quest="jensen">Launch Jensen 3D</button>
+          </div>
+        </article>
+
+        <article class="card" style="--accent: #ffaa3a; --glow: rgba(255, 170, 58, 0.22)">
+          <div class="art">
+            <img src="sammy/assets/badge.jpg" alt="Sammy RAM Raid Badge" onerror="this.style.opacity='0.18'" />
+            <span class="tag">Quest 02 · Stargate Plaza</span>
+          </div>
+          <div class="body">
+            <h2>DDR5 RAM Raid</h2>
+            <p>
+              Golden-hour Silicon Valley courtyard. Outrun the OOM crisis by chasing 12 sprinting couriers waving glowing
+              RGB DDR5 memory sticks and cramming them into your portable server backpack.
+            </p>
+            <div class="controls">WASD / Arrows · Space/F Dive Snatch · Q/E or Run-in-Place</div>
+            <button class="launch" data-quest="sammy">Launch Sammy 3D</button>
+          </div>
+        </article>
+
+        <article class="card" style="--accent: #ff5ef2; --glow: rgba(255, 94, 242, 0.24)">
+          <div class="art">
+            <img src="dario/assets/badge.svg" alt="Claude Opus Neon Sign Badge" onerror="this.style.opacity='0.18'" />
+            <span class="tag">Quest 03 · Safety Deck</span>
+          </div>
+          <div class="body">
+            <h2>Alignment Tightrope</h2>
+            <p>
+              Pilot the governance drone inside a brutalist-glass command chamber beneath the flashing neon Claude Opus
+              sign. Contain red-team breaches while keeping investor shipping hype from crashing to zero.
+            </p>
+            <div class="controls">A/D or Arrows · Space to pulse · Steer and raise both hands</div>
+            <button class="launch" data-quest="dario">Launch Dario 3D</button>
+          </div>
+        </article>
+      </div>
+
+      <div id="err" class="error-banner"></div>
+      <footer>Parody prototype. All 3D shaders, textures, audio, and Motion Lab tracking run 100% locally offline.</footer>
+    </div>
+
+    <script type="module">
+      import { mountQuest, hasQuest } from './shared/host.js'
+
+      const errEl = document.getElementById('err')
+      let active = null
+
+      async function launch(id) {
+        errEl.style.display = 'none'
+        if (active) {
+          active.dispose()
+          active = null
+        }
+        try {
+          active = await mountQuest(id, {
+            container: document.body,
+            standalone: true,
+            onComplete() {
+              active = null
+            },
+            onExit() {
+              active = null
+            },
+          })
+        } catch (err) {
+          console.error(err)
+          errEl.textContent = 'Failed to launch quest "' + id + '": ' + (err?.message || err)
+          errEl.style.display = 'block'
+        }
+      }
+
+      for (const btn of document.querySelectorAll('.launch')) {
+        btn.addEventListener('click', () => launch(btn.dataset.quest))
+      }
+
+      const params = new URLSearchParams(location.search)
+      const q = params.get('quest')
+      if (q && hasQuest(q)) {
+        launch(q)
+      }
+    </script>
+  </body>
+</html>

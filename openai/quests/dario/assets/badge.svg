@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="sky">
+      <stop stop-color="#b93180"/><stop offset=".61" stop-color="#381337"/><stop offset="1" stop-color="#0b0819"/>
+    </radialGradient>
+    <filter id="halo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+    <path id="star" d="M0 -88V88 M-88 0H88 M-61 -61L61 61 M61 -61L-61 61 M-33 -81L33 81 M33 -81L-33 81 M-81 -33L81 33 M81 -33L-81 33" stroke-linecap="round"/>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky)"/>
+  <g transform="translate(200 200)" fill="none">
+    <g stroke="#ff73bb" opacity=".55"><circle r="123"/><circle r="132" stroke-width="5" stroke-dasharray="2 7"/><path d="M-400 0H-123 M123 0H400 M0 -123V-400 M0 123V400"/></g>
+    <use href="#star" stroke="#ff5986" stroke-width="24" filter="url(#halo)"/>
+    <use href="#star" stroke="#ffba94" stroke-width="14"/>
+    <use href="#star" stroke="#fff1d2" stroke-width="6"/>
+  </g>
+</svg>

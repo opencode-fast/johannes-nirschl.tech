@@ -1,0 +1,118 @@
+#challenge {
+  position: absolute;
+  inset: 0;
+  background: #030919ba;
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  touch-action: pan-y;
+  padding: 10vh 3vw 2vh;
+}
+.quest {
+  width: min(570px, 90vw);
+  text-align: center;
+  display: grid;
+  gap: clamp(6px, 1.3vh, 16px);
+}
+.quest h2 {
+  margin: 0;
+  font-size: clamp(27px, 6vh, 60px);
+}
+.quest canvas {
+  position: static;
+  width: min(100%, 70vh);
+  height: auto;
+  margin: auto;
+  aspect-ratio: 600/228;
+  border-radius: 4px;
+}
+.quest .hint {
+  font-size: clamp(15px, 2.1vh, 20px);
+}
+.status {
+  color: var(--accent);
+  font: 800 21px Condensed;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.countdown {
+  background: var(--accent);
+  height: 4px;
+  transform-origin: left;
+}
+.prompt {
+  min-height: 2.4em;
+  font-size: clamp(18px, 2.9vh, 28px);
+  text-wrap: balance;
+}
+.answers {
+  display: flex;
+  gap: 10px;
+}
+.answers button {
+  flex: 1;
+  background: #22324e;
+  min-width: 0;
+  padding: 4px;
+  font-size: clamp(15px, 3vw, 22px);
+}
+.answers button:hover,
+.answers button:focus-visible {
+  background: var(--accent);
+  color: var(--ink);
+}
+.answers button:disabled {
+  opacity: 0.55;
+}
+body[data-mode='challenge'] #tools button {
+  min-height: 36px;
+  width: 40px;
+}
+body[data-mode='challenge'] header {
+  top: 2vh;
+}
+@media (max-width: 950px) {
+  body[data-mode='challenge'] #preview {
+    left: 8px;
+    top: 8px;
+    bottom: auto;
+    width: min(24vw, 18vh);
+  }
+  body[data-mode='challenge'] #preview output {
+    font-size: 11px;
+  }
+  .quest {
+    padding-top: 5vh;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .quest {
+    width: 84vw;
+    grid-template-columns: 42% 1fr;
+    align-items: center;
+    padding-top: 5vh;
+  }
+  .quest canvas {
+    grid-column: 1;
+    grid-row: 1/6;
+    width: 100%;
+  }
+  .quest .countdown {
+    grid-column: 1;
+    grid-row: 6;
+  }
+  .quest .answers {
+    grid-column: 2;
+    grid-row: 6;
+  }
+  .answers button {
+    font-size: 16px;
+    min-height: 38px;
+  }
+  body[data-mode='challenge'] #preview {
+    top: auto;
+    bottom: 2vh;
+    width: 19vh;
+  }
+}
