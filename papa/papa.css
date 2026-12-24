@@ -23,10 +23,20 @@ h2 { font-size: clamp(2.5rem, 1.6rem + 4.2vw, 5rem); outline: none; }
 p { margin: 0; max-inline-size: 34rem; color: var(--mist); text-wrap: pretty; }
 [hidden] { display: none !important; }
 
-main { position: relative; min-block-size: 100svh; display: grid; }
-.stage { position: absolute; inset: 0; overflow: hidden; }
-video { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; background: var(--night); }
-[data-phase="cover"] video { object-fit: cover; }
+main { position: relative; min-block-size: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); }
+.stage { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+/* Exactly the 16:9 picture, so that everything inside can be placed in fractions of it. */
+.frame {
+  --w: min(100cqw, 100cqh * 16 / 9);
+  --h: calc(var(--w) * 9 / 16);
+  position: absolute; inline-size: var(--w); block-size: var(--h);
+  inset-inline-start: calc((100cqw - var(--w)) / 2); inset-block-start: calc((100cqh - var(--h)) / 2);
+}
+[data-phase="cover"] .frame { --w: max(100cqw, 100cqh * 16 / 9); }
+video, #empty { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.scene { position: absolute; inset: 0; opacity: 0; }
+#climb { position: absolute; display: block; }
+.climb-source { inset: auto; inline-size: 1px; block-size: 1px; opacity: 0; pointer-events: none; }
 .shade {
   position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.4s var(--ease);
   background: linear-gradient(to top, rgb(7 10 16 / .94), rgb(7 10 16 / .55) 38%, rgb(7 10 16 / 0) 68%);
@@ -63,6 +73,7 @@ body:not([data-phase="cover"]) .cover { opacity: 0; visibility: hidden; }
 .primary:active, .quiet:active { transform: scale(.97); }
 @media (hover: hover) { .primary:hover { background: #ffb767; } .quiet:hover { background: rgb(238 242 247 / .2); } }
 :focus-visible { outline: 3px solid var(--snow); outline-offset: 3px; }
+h2:focus-visible { outline: none; } /* focused by the script for screen readers only */
 
 .skip {
   position: absolute; inset-inline-end: var(--edge); font-size: .9375rem; min-block-size: 2.75rem; padding: 0 1.1rem;
@@ -86,8 +97,8 @@ ol { margin: .25rem 0 0; padding-inline-start: 1.4rem; display: grid; gap: .35re
 
 /* Wide screens: a slow push in moves Knister to the right, so the words stand beside him. */
 @media (min-aspect-ratio: 1/1) {
-  video { transform-origin: 0 0; transition: transform 2.4s var(--ease); }
-  [data-phase="reveal"] video { transform: scale(1.24); }
+  .frame { transform-origin: calc((var(--w) - 100cqw) / 2) calc((var(--h) - 100cqh) / 2); transition: transform 2.4s var(--ease); }
+  [data-phase="reveal"] .frame { transform: scale(1.24); }
   [data-phase="reveal"] .reveal { max-inline-size: calc(34vw + var(--edge)); }
   [data-phase="reveal"] h2 { font-size: clamp(1.9rem, 4.6vw, 5rem); }
   [data-phase="reveal"] .shade { background: linear-gradient(to right, rgb(7 10 16 / .88), rgb(7 10 16 / .55) 32%, rgb(7 10 16 / 0) 52%), linear-gradient(to top, rgb(7 10 16 / .7), rgb(7 10 16 / 0) 40%); }
@@ -97,8 +108,29 @@ ol { margin: .25rem 0 0; padding-inline-start: 1.4rem; display: grid; gap: .35re
   .qr { display: none; }
   [data-phase="film"] main { align-items: center; }
   [data-phase="reveal"] main { grid-template-rows: auto 1fr; }
-  [data-phase="reveal"] .stage { position: relative; inset: auto; aspect-ratio: 16 / 9; margin-block-start: max(9svh, env(safe-area-inset-top)); }
+  [data-phase="reveal"] .stage { position: relative; inset: auto; inline-size: 100%; aspect-ratio: 16 / 9; margin-block-start: max(9svh, env(safe-area-inset-top)); }
   [data-phase="reveal"] .shade { opacity: 0; }
   [data-phase="reveal"] .reveal { align-self: start; padding-block-start: 1.75rem; }
 }
+
+/* The walk: the page stands still, the picture is moved by walk.js. */
+html[data-walk], html[data-walk] body { overflow: hidden; overscroll-behavior: none; touch-action: none; }
+html[data-walk] .stage { overflow: visible; }
+html[data-walk] .frame { transform: none; transform-origin: 0 0; transition: none; will-change: transform; }
+
+/* Same size and place as in the app (WALK.md, "STAND position"). Change both or none. */
+.out { --stand: min(46svh, 430px); position: absolute; inset: 0 0 auto; block-size: 100svh; pointer-events: none; }
+.walker { opacity: 0; }
+.stand {
+  position: absolute; display: block; opacity: 0;
+  block-size: var(--stand); inline-size: calc(var(--stand) * 480 / 576);
+  inset-inline-start: calc(50% - var(--stand) * 480 / 576 / 2); inset-block-start: calc(56svh - var(--stand) * .945);
+}
+.away {
+  position: absolute; inset: calc(56svh + min(3svh, 1.5rem)) var(--edge) auto; pointer-events: auto;
+  display: grid; gap: 1rem; justify-items: center; text-align: center; animation: rise .6s var(--ease) both;
+}
+.away .primary { touch-action: manipulation; }
+.away .primary:disabled { opacity: .55; cursor: default; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

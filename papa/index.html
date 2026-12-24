@@ -11,15 +11,23 @@
   <meta property="og:description" content="Ein Weihnachtsgeschenk von Johannes.">
   <meta property="og:image" content="https://johannes-nirschl.tech/papa/dorf.jpg">
   <link rel="preload" as="image" href="dorf.jpg">
+  <link rel="preconnect" href="https://knister.johannes-nirschl.tech">
   <link rel="stylesheet" href="papa.css">
 </head>
 <body data-phase="cover">
   <main>
     <div class="stage">
-      <video id="film" playsinline preload="auto" poster="dorf.jpg" tabindex="-1"
-             aria-label="Kurzfilm: Ein verschneites Dorf entpuppt sich als Platine. Ein Lichtimpuls läuft zu einem Päckchen, heraus schaut Knister, eine kleine Kreatur mit leuchtendem Geweih.">
-        <source src="knister.mp4" type="video/mp4">
-      </video>
+      <!-- .frame is exactly the 16:9 picture. .scene takes over from the film's last frame: empty box plus Knister. -->
+      <div class="frame" id="frame">
+        <video id="film" playsinline preload="auto" poster="dorf.jpg" tabindex="-1"
+               aria-label="Kurzfilm: Ein verschneites Dorf entpuppt sich als Platine. Ein Lichtimpuls läuft zu einem Päckchen, heraus schaut Knister, eine kleine Kreatur mit leuchtendem Geweih.">
+          <source src="knister.mp4" type="video/mp4">
+        </video>
+        <div class="scene" id="scene" aria-hidden="true">
+          <img id="empty" alt="">
+          <canvas id="climb"></canvas>
+        </div>
+      </div>
       <div class="shade" aria-hidden="true"></div>
     </div>
 
@@ -33,7 +41,7 @@
       <h2 id="reveal-title" tabindex="-1">Das ist Knister.</h2>
       <p>Dein eigener KI-Agent. Er wohnt in einem alten Laptop, denkt mit, sucht, schreibt, bastelt und baut sogar seine App um, wenn du ihn darum bittest.</p>
       <div class="actions">
-        <a class="primary" href="https://knister.johannes-nirschl.tech/">Knister wecken</a>
+        <a class="primary" id="wake" href="https://knister.johannes-nirschl.tech/#film">Knister wecken</a>
         <button id="again" class="quiet" type="button">Film noch einmal</button>
       </div>
       <p class="from">Frohe Weihnachten, dein Johannes</p>
@@ -53,8 +61,18 @@
     </figure>
 
     <button id="skip" class="quiet skip" type="button" hidden>Überspringen</button>
+
+    <!-- Where he walks. #stand is the picture and the place the app starts with. -->
+    <div class="out">
+      <div class="walker" id="walker"></div>
+      <img class="stand" id="stand" alt="">
+      <div class="away" id="away" role="status" hidden>
+        <p id="away-text"></p>
+        <button id="retry" class="primary" type="button">Noch einmal versuchen</button>
+      </div>
+    </div>
   </main>
   <noscript><style>.reveal{display:grid!important}.cover{display:none}</style></noscript>
-  <script src="papa.js" defer></script>
+  <script type="module" src="papa.js"></script>
 </body>
 </html>
