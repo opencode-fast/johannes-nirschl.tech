@@ -1,0 +1,104 @@
+:root {
+  color-scheme: dark;
+  --night: #070a10;
+  --snow: #eef2f7;
+  --mist: #a9b4c4;
+  --ember: #ffa64a;
+  --ember-ink: #1c1004;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --edge: clamp(1.25rem, 5vw, 4.5rem);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--night); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-block-size: 100svh;
+  background: var(--night);
+  color: var(--snow);
+  font: 400 1.0625rem/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+}
+h1, h2 { margin: 0; font-weight: 650; letter-spacing: -.035em; line-height: 1.02; text-wrap: balance; }
+h1 { font-size: clamp(3.25rem, 1.8rem + 7vw, 7.5rem); }
+h2 { font-size: clamp(2.5rem, 1.6rem + 4.2vw, 5rem); outline: none; }
+p { margin: 0; max-inline-size: 34rem; color: var(--mist); text-wrap: pretty; }
+[hidden] { display: none !important; }
+
+main { position: relative; min-block-size: 100svh; display: grid; }
+.stage { position: absolute; inset: 0; overflow: hidden; }
+video { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; background: var(--night); }
+[data-phase="cover"] video { object-fit: cover; }
+.shade {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.4s var(--ease);
+  background: linear-gradient(to top, rgb(7 10 16 / .94), rgb(7 10 16 / .55) 38%, rgb(7 10 16 / 0) 68%);
+}
+[data-phase="cover"] .shade, [data-phase="reveal"] .shade { opacity: 1; }
+
+.cover, .reveal {
+  position: relative; align-self: end; justify-items: start; display: grid; gap: 1.1rem;
+  padding: var(--edge);
+  padding-block-end: max(var(--edge), calc(env(safe-area-inset-bottom) + 1.25rem));
+}
+.cover { transition: opacity .7s var(--ease), visibility 0s .7s; }
+body:not([data-phase="cover"]) .cover { opacity: 0; visibility: hidden; }
+
+[data-phase="reveal"] .cover { display: none; }
+[data-phase="reveal"] .reveal { max-inline-size: 44rem; }
+
+.reveal > * { animation: rise 1s var(--ease) both; }
+.reveal > :nth-child(2) { animation-delay: .25s; }
+.reveal > :nth-child(3) { animation-delay: .5s; }
+.reveal > :nth-child(n+4) { animation-delay: .75s; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block-start: .4rem; }
+.primary, .quiet {
+  min-block-size: 3.25rem; padding: 0 1.6rem; border: 0; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: inherit; font-weight: 600; font-size: 1.0625rem; line-height: 1; text-decoration: none;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: transform .25s var(--ease), background-color .2s;
+}
+.primary { background: var(--ember); color: var(--ember-ink); }
+.quiet { background: rgb(238 242 247 / .12); color: var(--snow); }
+.primary:active, .quiet:active { transform: scale(.97); }
+@media (hover: hover) { .primary:hover { background: #ffb767; } .quiet:hover { background: rgb(238 242 247 / .2); } }
+:focus-visible { outline: 3px solid var(--snow); outline-offset: 3px; }
+
+.skip {
+  position: absolute; inset-inline-end: var(--edge); font-size: .9375rem; min-block-size: 2.75rem; padding: 0 1.1rem;
+  inset-block-end: max(1.25rem, calc(env(safe-area-inset-bottom) + .75rem));
+}
+details { color: var(--mist); max-inline-size: 34rem; }
+summary { cursor: pointer; min-block-size: 2.75rem; display: flex; align-items: center; color: var(--snow); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+summary::-webkit-details-marker { display: none; }
+ol { margin: .25rem 0 0; padding-inline-start: 1.4rem; display: grid; gap: .35rem; }
+.from { color: var(--snow); }
+
+.qr {
+  position: absolute; inset-inline-end: var(--edge); inset-block-end: var(--edge); margin: 0;
+  display: grid; gap: .6rem; justify-items: center; font-size: .9375rem; color: var(--mist);
+  animation: rise 1s 1s var(--ease) both;
+}
+.qr img { display: block; inline-size: clamp(7rem, 11vw, 11rem); block-size: auto; border-radius: .75rem; }
+/* Wide screens: scan the code there, so no install steps. */
+@media (min-aspect-ratio: 1/1) { .reveal details { display: none; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 30rem) { .reveal { gap: .7rem; } h2 { font-size: 2.1rem; } .qr { display: none; } }
+
+/* Wide screens: a slow push in moves Knister to the right, so the words stand beside him. */
+@media (min-aspect-ratio: 1/1) {
+  video { transform-origin: 0 0; transition: transform 2.4s var(--ease); }
+  [data-phase="reveal"] video { transform: scale(1.24); }
+  [data-phase="reveal"] .reveal { max-inline-size: calc(34vw + var(--edge)); }
+  [data-phase="reveal"] h2 { font-size: clamp(1.9rem, 4.6vw, 5rem); }
+  [data-phase="reveal"] .shade { background: linear-gradient(to right, rgb(7 10 16 / .88), rgb(7 10 16 / .55) 32%, rgb(7 10 16 / 0) 52%), linear-gradient(to top, rgb(7 10 16 / .7), rgb(7 10 16 / 0) 40%); }
+}
+/* Portrait phones: film on top, words underneath, nothing covered. */
+@media (max-aspect-ratio: 1/1) {
+  .qr { display: none; }
+  [data-phase="film"] main { align-items: center; }
+  [data-phase="reveal"] main { grid-template-rows: auto 1fr; }
+  [data-phase="reveal"] .stage { position: relative; inset: auto; aspect-ratio: 16 / 9; margin-block-start: max(9svh, env(safe-area-inset-top)); }
+  [data-phase="reveal"] .shade { opacity: 0; }
+  [data-phase="reveal"] .reveal { align-self: start; padding-block-start: 1.75rem; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
