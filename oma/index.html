@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Omas Hund</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Frohe Weihnachten, liebe Oma!">
+<meta property="og:title" content="Omas Hund">
+<meta property="og:description" content="Frohe Weihnachten, liebe Oma!">
+<meta property="og:image" content="https://johannes-nirschl.tech/oma/img/foto.jpg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1d2a4a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@500;700&family=Playwrite+DE+LA:wght@400&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+
+<div id="buehne" role="img" aria-label="Der Hund als 3D-Modell in der Stube"></div>
+<div id="herzen" aria-hidden="true"></div>
+
+<main id="seite" inert>
+  <h1 class="nur-vorlesen">Omas Hund</h1>
+  <div id="oben" role="group" aria-label="Stube einstellen">
+    <button type="button" class="nummer" id="s-ton" aria-pressed="true">Ton</button>
+    <button type="button" class="nummer" id="s-licht" aria-pressed="false">Licht</button>
+    <button type="button" class="nummer" id="s-deko" aria-pressed="true">Deko</button>
+    <button type="button" class="nummer" id="s-foto" aria-haspopup="dialog">Foto</button>
+  </div>
+  <p id="hinweis" hidden><span>Zum Streicheln über das Fell fahren</span></p>
+  <div id="unten">
+    <p id="zeile" role="status" aria-live="polite"></p>
+    <div id="leiste" role="group" aria-label="Kommandos für den Hund"></div>
+  </div>
+</main>
+
+<div id="karte" role="dialog" aria-modal="true" aria-labelledby="gruss" aria-describedby="widmung">
+  <div class="anhaenger">
+    <svg class="band" viewBox="0 0 200 420" aria-hidden="true">
+      <path class="band-hinten" d="M96 0H112C110 120 108 220 106 372L96 374C97 250 97 120 96 0Z"/>
+      <path class="band-vorn" d="M84 0H101C101 130 103 250 105 366C106 378 95 378 94 368C91 240 87 120 84 0Z"/>
+      <path class="band-hinten" d="M92 292C70 300 48 322 40 350L58 346 64 362C70 334 84 312 104 300Z"/>
+      <path class="band-hinten" d="M106 292C130 300 152 320 162 346L145 344 139 361C132 334 116 312 98 302Z"/>
+      <path class="band-vorn" d="M97 286C78 252 38 238 24 254 12 270 28 304 58 306 76 306 90 298 98 292Z"/>
+      <path class="band-vorn" d="M101 286C118 250 160 236 174 252 186 268 170 302 140 305 122 306 108 299 100 292Z"/>
+      <path class="band-falte" d="M92 286C76 268 54 258 42 264M108 286C124 268 144 257 157 262"/>
+      <path class="band-knoten" d="M87 278C94 273 106 273 112 278 116 286 115 296 110 301 104 305 94 305 88 301 83 295 83 285 87 278Z"/>
+    </svg>
+    <div class="papier">
+      <p id="gruss"></p>
+      <p id="widmung"></p>
+      <div class="ankunft">
+        <div id="spur" role="progressbar" aria-label="Ladefortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+        <p id="stand"></p>
+      </div>
+      <button type="button" id="los" class="knopf" disabled>Zum Hund</button>
+      <div class="borte" aria-hidden="true"></div>
+    </div>
+  </div>
+</div>
+
+<dialog id="foto" aria-labelledby="foto-titel">
+  <div class="rahmen">
+    <img src="img/foto.jpg" width="1170" height="1480" alt="Ein weißer Hund mit schwarzem Kopf liegt zusammengerollt auf einer weißen Felldecke, neben ihm eine gelbe Plüschgiraffe.">
+    <div class="rahmen-fuss">
+      <p id="foto-titel"></p>
+      <button type="button" id="foto-zu" class="knopf"><span>Schließen</span></button>
+    </div>
+    <p class="herkunft">Das 3D-Modell beruht auf <a href="https://sketchfab.com/3d-models/jack-russell-45f1bbf15b67488fba6bea6822d8a7c3" target="_blank" rel="noopener">„Jack Russell“ von FainoDS</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>), umgeformt und neu bemalt.</p>
+  </div>
+</dialog>
+
+<div id="fehler" role="alertdialog" aria-labelledby="fehler-text" hidden>
+  <div class="rahmen">
+    <img src="img/foto.jpg" width="1170" height="1480" alt="Der Hund schläft zusammengerollt in seinem weißen Körbchen.">
+    <p id="fehler-text">Das bewegte Bild konnte nicht geladen werden. Vielleicht ist das Internet gerade langsam.</p>
+    <button type="button" id="nochmal" class="knopf">Noch einmal versuchen</button>
+  </div>
+</div>
+<p id="pause" role="status" hidden>Einen Moment, das Bild kommt gleich wieder.</p>
+
+<script>
+  // Greift nur, wenn das Hauptskript selbst nicht geladen werden kann
+  function hauptskriptFehlt() {
+    document.getElementById('karte').hidden = true;
+    document.getElementById('fehler').hidden = false;
+    document.getElementById('nochmal').onclick = function () { location.reload(); };
+  }
+</script>
+<script type="module" src="js/app.js" onerror="hauptskriptFehlt()"></script>
+<script nomodule>hauptskriptFehlt();</script>
+</body>
+</html>
