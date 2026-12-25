@@ -1,4 +1,4 @@
-/* Schrankweiß, Teppichrot, Altrosa, Nachtblau aus dem Foto; Giraffengelb nur für das Aktive */
+/* Schrankweiß, Teppichrot, Altrosa, Nachtblau; Giraffengelb nur für das Aktive */
 :root {
   --weiss: #f3f4f1;
   --schrank: #dfe1dc;
@@ -74,16 +74,16 @@ body:not(.offen) #unten { transform: translateY(110%); }
 #zeile:empty { visibility: hidden; }
 
 #leiste {
-  width: 100%; max-width: 1240px;
+  width: 100%; max-width: 1080px;
   display: grid; gap: 8px; padding: 0 12px 12px;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   grid-auto-rows: 100px;
 }
 .schild {
   --fell: #fff;
   position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  min-width: 0; min-height: 52px; padding: 5px;
+  min-width: 0; min-height: 52px; padding: 5px 9px;
   border: 0; border-radius: 10px;
   background: var(--weiss); color: var(--nacht);
   font-weight: 700; font-size: 17px; line-height: 1.08; text-align: center;
@@ -109,18 +109,17 @@ body:not(.offen) #unten { transform: translateY(110%); }
 }
 #hinweis .sym { width: 30px; height: 30px; flex: none; }
 
-/* Hochformat und schmale Fenster: 4 + 4 + 2, höchstens ein Drittel der Höhe */
+/* Hochformat und schmale Fenster: 4 + 2 + 2, höchstens ein Drittel der Höhe */
 @media (orientation: portrait), (max-width: 639px) {
   #oben { align-self: stretch; padding: 8px; gap: 6px; }
   .nummer { flex: 1 1 0; padding: 0 4px; font-size: 16px; }
   .nummer .sym { width: 22px; height: 22px; }
   #hinweis { top: 74px; max-width: min(400px, calc(100% - 24px)); }
-  .rahmen-fuss .knopf { flex: 1 0 auto; }
   #zeile { margin-bottom: 6px; }
   #leiste {
     max-width: 620px; gap: 6px; padding: 0 8px 8px;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: repeat(2, clamp(60px, calc((34vh - 74px) / 2), 88px)) 54px;
+    grid-template-rows: clamp(60px, calc((34vh - 74px) / 2), 88px) repeat(2, 54px);
   }
   .schild { font-size: 16px; padding: 4px 5px; gap: 1px; }
   .schild .sym { width: 34px; height: 30px; }
@@ -129,7 +128,7 @@ body:not(.offen) #unten { transform: translateY(110%); }
 @media (orientation: portrait) and (min-width: 640px) {
   #oben { align-self: flex-end; }
   .nummer { flex: none; padding: 0 16px; font-size: 18px; }
-  #leiste { max-width: 760px; gap: 8px; padding-bottom: 12px; grid-template-rows: repeat(2, 96px) 64px; }
+  #leiste { max-width: 760px; gap: 8px; padding-bottom: 12px; grid-template-rows: 96px repeat(2, 64px); }
   .schild { font-size: 19px; }
   .schild .sym { width: 48px; height: 44px; }
 }
@@ -144,18 +143,20 @@ body:not(.offen) #unten { transform: translateY(110%); }
   .schild { font-size: 16px; padding: 4px; }
   .schild .sym { width: 46px; height: 42px; }
 }
-/* Handy quer */
-@media (orientation: landscape) and (max-height: 480px) and (min-width: 640px) {
-  #oben { padding: 8px; }
-  #leiste { grid-auto-rows: 74px; }
-  .schild .sym { width: 32px; height: 28px; }
-  #zeile { min-height: 30px; padding-block: 2px 3px; margin-bottom: 5px; font-size: 17px; }
-  #hinweis { top: 8px; left: 8px; transform: none; max-width: calc(100% - 420px); }
+/* Niedrige oder schmale Querfenster: 4 × 2 */
+@media (orientation: landscape) and (max-height: 480px), (orientation: landscape) and (min-width: 640px) and (max-width: 859px) {
+  #leiste { max-width: 860px; grid-template: none / repeat(4, minmax(0, 1fr)); grid-auto-rows: 54px; }
+  .schild { flex-direction: row; gap: 6px; }
+  .schild-breit { grid-column: auto; }
+  .schild .sym { width: 30px; height: 28px; }
 }
-@media (orientation: landscape) and (max-width: 859px) and (min-width: 640px) {
-  #leiste { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 54px; }
-  .schild { flex-direction: row; gap: 5px; }
-  .schild .sym { width: 28px; height: 28px; }
+/* Handy quer */
+@media (orientation: landscape) and (max-height: 480px) {
+  #oben { padding: 8px; }
+  #zeile { min-height: 30px; padding-block: 2px 3px; margin-bottom: 5px; font-size: 17px; }
+}
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 640px) {
+  #hinweis { top: 8px; left: 8px; transform: none; max-width: calc(100% - 420px); }
 }
 
 /* ---------- Geschenkanhänger ---------- */
@@ -211,16 +212,18 @@ body:not(.offen) #unten { transform: translateY(110%); }
 #stand { margin-top: 12px; font-size: 17px; font-variant-numeric: tabular-nums; }
 
 .knopf {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
   min-height: 66px; min-width: 240px; padding: 8px 34px;
   border: 0; border-radius: 10px;
   background: var(--nacht); color: #fff;
   font-weight: 700; font-size: 22px; line-height: 1.15;
   box-shadow: inset 0 0 0 3px var(--nacht), inset 0 0 0 5px #fff, 0 3px 0 #0e1730;
 }
-.knopf .sym { width: 22px; height: 22px; }
 .knopf:disabled { background: #e3e5e1; color: #555c6d; box-shadow: inset 0 0 0 2px #a9adb3; cursor: default; }
 .knopf:focus-visible { outline: 3px solid var(--rot); outline-offset: 4px; }
+
+.herkunft { margin-top: 16px; font-size: 13px; line-height: 1.4; color: #565b52; text-wrap: balance; }
+.herkunft a { color: inherit; }
 
 /* Teppichborte */
 .borte {
@@ -235,8 +238,9 @@ body:not(.offen) #unten { transform: translateY(110%); }
   .papier { padding-top: 78px; padding-bottom: 40px; }
   .ankunft { margin: 14px 0 10px; }
   #widmung { margin-top: 6px; font-size: 18px; }
+  .herkunft { margin-top: 12px; font-size: 12px; }
 }
-@media (max-height: 480px) and (min-width: 600px) {
+@media (max-height: 480px) and (min-width: 540px) {
   .anhaenger { width: min(100%, 640px); padding-top: 0; }
   .band { bottom: calc(100% - 90px); }
   .papier { padding: 62px 26px 36px; }
@@ -244,31 +248,25 @@ body:not(.offen) #unten { transform: translateY(110%); }
   .ankunft { margin: 8px 0; display: flex; align-items: center; gap: 18px; }
   #stand { margin: 0; }
   .knopf { min-height: 54px; }
+  .herkunft { margin-top: 9px; }
 }
 
-/* ---------- Foto und Meldungen ---------- */
-dialog { border: 0; padding: 0; background: none; color: inherit; max-width: none; max-height: none; margin: auto; overflow: visible; }
-dialog::backdrop { background: rgb(20 26 46 / .78); }
-.rahmen {
-  width: fit-content; max-width: calc(100vw - 24px);
-  padding: 14px;
-  background: var(--weiss);
-  box-shadow: inset 0 0 0 1px #c9ccc6, inset 0 0 0 7px #fff, inset 0 0 0 8px #c9ccc6, 0 14px 36px rgb(10 12 28 / .5);
+/* Kleine Handys quer: alles muss ohne Rollen zu sehen sein */
+@media (max-height: 360px) and (min-width: 540px) {
+  #karte { padding: 4px 12px; }
+  .papier { padding: 58px 22px 30px; }
+  #gruss { font-size: 22px; line-height: 1.5; }
+  #widmung { margin-top: 2px; font-size: 16px; line-height: 1.3; max-width: none; }
+  .ankunft { margin: 5px 0; }
+  .knopf { min-height: 48px; }
+  .herkunft { margin-top: 5px; font-size: 11px; line-height: 1.3; }
 }
-.rahmen img { display: block; margin: 0 auto; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 184px); }
-.rahmen-fuss { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 12px 4px 2px; }
-.herkunft { margin: 8px 4px 0; max-width: 46em; font-size: 14px; line-height: 1.4; color: #565b52; }
-.herkunft a { color: inherit; }
-#foto .rahmen { display: grid; justify-items: center; }
-#foto .rahmen-fuss { width: 100%; }
-#foto .herkunft { width: 0; min-width: calc(100% - 8px); }
-#foto-titel { font: 400 19px/1.7 var(--hand); color: var(--rot); }
-.rahmen .knopf { min-height: 54px; min-width: 0; padding: 6px 22px; font-size: 19px; }
 
+/* ---------- Meldungen ---------- */
 #fehler { position: fixed; inset: 0; z-index: 20; display: flex; overflow: auto; padding: 12px; background: var(--altrosa); }
-#fehler .rahmen { margin: auto; text-align: center; padding: 20px; max-width: min(100%, 520px); }
-#fehler img { max-height: 46vh; }
-#fehler-text { margin: 16px auto; max-width: 24em; font-size: 20px; }
+.zettel { position: relative; margin: auto; max-width: 520px; padding: 40px 28px 60px; text-align: center; background: #f4f5f2; box-shadow: 0 14px 36px rgb(10 12 28 / .5); }
+#fehler-text { margin: 0 auto 26px; max-width: 22em; font-size: 20px; line-height: 1.45; text-wrap: pretty; }
+.zettel .knopf { padding-inline: 22px; font-size: 20px; }
 #pause { position: fixed; z-index: 15; left: 50%; top: 45%; transform: translate(-50%, -50%); width: max-content; max-width: calc(100vw - 24px); padding: 14px 22px; background: #fff; font-weight: 700; border-radius: 8px; text-align: center; }
 
 @media (prefers-reduced-motion: reduce) {

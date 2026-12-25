@@ -5,6 +5,7 @@ const MODELL = './model/hund.js';
 import { createUI, KOMMANDOS } from './ui.js';
 import { createSound } from './sound.js';
 import { createKamera } from './camera.js';
+import { createOptik } from './optik.js';
 
 const params = new URLSearchParams(location.search);
 const stub = params.get('stub'); // 1 = beide Attrappen, hund = nur der Hund
@@ -51,7 +52,7 @@ let lauf = 0; // zählt Startversuche, damit alte Versuche nichts mehr anfassen
 let kontextUhr = 0;
 
 const FEHLER_TEXT = {
-  webgl: 'Dieses Gerät kann das bewegte Bild gerade nicht zeigen. Hier ist das Foto.',
+  webgl: 'Dieses Gerät kann das bewegte Bild gerade nicht zeigen. Versuch es bitte mit einem anderen Gerät oder einem anderen Browser.',
   laden: 'Das bewegte Bild konnte nicht geladen werden. Vielleicht ist das Internet gerade langsam.',
 };
 
@@ -76,6 +77,7 @@ function abbauen() {
     o.geometry?.dispose();
     [].concat(o.material || []).forEach((m) => m.dispose());
   });
+  w.optik?.dispose();
   w.renderer.dispose();
   w.renderer.domElement.remove();
 }
@@ -118,7 +120,8 @@ async function start() {
   buehne.append(renderer.domElement);
 
   const w = {
-    THREE, renderer, scene: new THREE.Scene(), room: null, dog: null, kamera: null, raf: 0,
+    THREE, renderer, scene: new THREE.Scene(), room: null, dog: null, kamera: null, optik: null, raf: 0,
+    fokus: new THREE.Vector3(), kopf: new THREE.Vector3(),
     abmelden: new AbortController(), t: 0, letzte: 0,
     pixel: Math.min(devicePixelRatio || 1, q === 'hoch' ? 2 : 1.5),
     mess: { n: 0, summe: 0, warte: 30 },
@@ -129,10 +132,11 @@ async function start() {
     w.room = createRoom({ THREE, scene: w.scene, renderer, quality: q });
     eingaben(w);
     w.kamera = createKamera({ THREE, OrbitControls, element: renderer.domElement, ruhig });
+    w.optik = createOptik({ THREE, renderer, quality: q });
     groesse();
     w.room.setChristmas(deko);
     lichtStellen();
-    window.__app = { room: w.room, dog: null, camera: w.kamera.camera, controls: w.kamera.controls, renderer, scene: w.scene, ui, sound };
+    window.__app = { room: w.room, dog: null, camera: w.kamera.camera, controls: w.kamera.controls, optik: w.optik, renderer, scene: w.scene, ui, sound };
     schleifeAn();
 
     w.dog = await loadDog({
@@ -145,7 +149,7 @@ async function start() {
     w.room.update(0.016, 0);
     w.dog.update(0.016, 0);
     w.kamera.update(0.016, w.dog, false);
-    renderer.render(w.scene, w.kamera.camera);
+    zeichnen(w, 0.016);
   } catch (e) { return nr === lauf && scheitern('laden', e); }
 
   window.__app.dog = w.dog;
@@ -156,11 +160,11 @@ async function start() {
 function hundVerbinden(dog) {
   // Beim gehäuteten Netz veraltet die Hüllkugel mit jeder Pose, deshalb nie danach aussortieren
   if (dog.hitMesh.isSkinnedMesh) dog.hitMesh.boundingSphere = new welt.THREE.Sphere(new welt.THREE.Vector3(), Infinity);
-  ['wuff', 'schritt', 'knabber', 'seufz'].forEach((n) => dog.on(n, () => sound.play(n)));
+  ['schritt', 'knabber', 'seufz'].forEach((n) => dog.on(n, () => sound.play(n)));
   dog.on('hecheln', (an) => sound.setPanting(an));
   dog.on('action', (n) => {
     ui.aktiv(n);
-    // Beim Tanzen reicht der Kopf bis an den Hinweis
+    // Der Hinweis bleibt nur, solange der Hund dasteht
     if (n !== 'steh') ui.hinweis(false);
     welt?.kamera?.setHaltung(n);
   });
@@ -198,7 +202,7 @@ function lebt() {
 const RUHE = ['sitz', 'platz', 'schlaf'];
 function eigenleben(jetzt) {
   const dog = welt?.dog;
-  if (!dog || !ui.offen || ui.dialogOffen || dog.state.asleep || dog.state.walking) return;
+  if (!dog || !ui.offen || dog.state.asleep || dog.state.walking) return;
   if (ruheSchritt >= RUHE.length || jetzt - eingabeZeit < ruhePause) return;
   tu(RUHE[ruheSchritt++], true);
   eingabeZeit = jetzt;
@@ -212,10 +216,11 @@ document.getElementById('los').addEventListener('click', () => {
   ui.knoepfe.get('sitz').focus({ preventScroll: true });
 });
 addEventListener('keydown', (e) => {
-  if (!ui.offen || ui.dialogOffen || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (!/^[0-9]$/.test(e.key)) return;
+  if (!ui.offen || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = KOMMANDOS[Number(e.key) - 1];
+  if (!k) return;
   sound.unlock();
-  tu(KOMMANDOS[(Number(e.key) + 9) % 10].name);
+  tu(k.name);
 });
 addEventListener('pointerdown', () => { if (ui.offen) sound.unlock(); }, true);
 
@@ -253,7 +258,6 @@ ui.schalter.deko.addEventListener('click', () => {
   ui.sagen(deko ? 'Die Weihnachtsdeko hängt.' : 'Die Weihnachtsdeko ist weggeräumt.');
   merken({ deko, dekoSaison: saison });
 });
-ui.schalter.foto.addEventListener('click', () => ui.fotoZeigen());
 
 /* ---------- Streicheln, Drehen, Antippen ---------- */
 function eingaben(w) {
@@ -305,7 +309,6 @@ function eingaben(w) {
     const liste = [
       ['hund', w.dog && treffer(w.dog.hitMesh)],
       ['giraffe', treffer(w.room.toy, true)],
-      ['foto', treffer(w.room.photo, true)],
     ].filter((e) => e[1]);
     const { bed } = w.room;
     bettEbene.constant = -bed.topY;
@@ -320,7 +323,6 @@ function eingaben(w) {
     let wahl = liste[0];
     if (wahl[0] === 'schlaf') wahl = liste.find((e) => e[0] === 'giraffe') || wahl;
     if (wahl[0] === 'hund') { w.dog.pet(wahl[1].point); ui.herz(x, y); }
-    else if (wahl[0] === 'foto') ui.fotoZeigen();
     else tu(wahl[0]);
   }
 
@@ -405,6 +407,15 @@ function schleifeAn() {
 }
 function schleifeAus() { if (welt) cancelAnimationFrame(welt.raf); }
 
+// Scharf gestellt wird zwischen Kopf und Körper, ohne Hund auf die Bildmitte
+function zeichnen(w, dt) {
+  if (w.dog) {
+    w.fokus.copy(w.dog.object.position).setY(2.2);
+    w.fokus.add(w.dog.headPosition(w.kopf)).multiplyScalar(0.5);
+  } else w.fokus.copy(w.kamera.controls.target);
+  w.optik.render(w.scene, w.kamera.camera, w.fokus, dt);
+}
+
 function bild(jetzt) {
   const w = welt;
   if (!w) return;
@@ -422,7 +433,7 @@ function bild(jetzt) {
     if (schlaeft && !w.schlief) ui.sagen(ui.satz('schläft im Körbchen.'));
     w.schlief = schlaeft;
     w.kamera.update(dt, w.dog, ui.offen);
-    w.renderer.render(w.scene, w.kamera.camera);
+    zeichnen(w, dt);
     w.fehler = 0;
   } catch (e) {
     // Ein einzelner Aussetzer darf das Bild nicht anhalten, Dauerfehler schon
@@ -434,7 +445,7 @@ function bild(jetzt) {
   if (w.dog) messen(w, roh);
 }
 
-// Bildrate messen und die Auflösung stufenweise senken
+// Bildrate messen und stufenweise sparen: Auflösung bis 1.5, dann die Optik, dann weiter die Auflösung
 const STUFEN = [1.5, 1.25, 1, 0.8];
 function messen(w, roh) {
   const m = w.mess;
@@ -446,6 +457,11 @@ function messen(w, roh) {
   m.n = 0;
   m.summe = 0;
   if (mittel < 1 / 38) return;
+  if (w.optik.an && w.pixel <= STUFEN[0] + 0.01) {
+    w.optik.an = false;
+    m.warte = 30; // die Shader werden dabei einmal neu übersetzt
+    return;
+  }
   const naechste = STUFEN.find((s) => s < w.pixel - 0.01);
   if (!naechste) return;
   w.pixel = naechste;
@@ -461,6 +477,7 @@ function groesse() {
   const { oben, unten } = ui.raender();
   w.renderer.setPixelRatio(w.pixel);
   w.renderer.setSize(b, h);
+  w.optik?.setSize(b, h, w.pixel);
   w.kamera.layout(b, h, oben, unten);
 }
 addEventListener('resize', groesse);

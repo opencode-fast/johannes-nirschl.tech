@@ -1,5 +1,6 @@
 // Dielenboden und handgemalter Perserteppich.
 import * as THREE from 'three';
+import { nahSchattenAn } from '../schatten.js';
 import { zufall, rauschen, leinwand, textur, misch } from './util.js';
 
 export const TEPPICH = { x: 0, z: 2.95, b: 17.4, t: 12.4 };
@@ -215,11 +216,13 @@ export function baueBoden({ hoch, aniso }) {
   dt.repeat.set(B / 11, T / 11);
   const dielen = new THREE.Mesh(new THREE.PlaneGeometry(B, T).rotateX(-Math.PI / 2),
     new THREE.MeshStandardMaterial({ map: dt, roughness: 0.52, envMapIntensity: 0.7 }));
+  nahSchattenAn(dielen.material, { proPunkt: true });
   dielen.position.set(0, -0.07, T / 2 - 8.4);
   dielen.receiveShadow = true;
 
   const t = new THREE.Mesh(new THREE.PlaneGeometry(TEPPICH.b, TEPPICH.t).rotateX(-Math.PI / 2),
     new THREE.MeshStandardMaterial({ map: teppichTextur(hoch, aniso), roughness: 1, envMapIntensity: 0.8 }));
+  nahSchattenAn(t.material, { proPunkt: true });
   t.position.set(TEPPICH.x, 0, TEPPICH.z);
   t.receiveShadow = true;
   t.name = 'teppich';

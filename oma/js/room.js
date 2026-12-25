@@ -42,7 +42,7 @@ export function createRoom({ THREE, scene, renderer, quality = 'hoch' } = {}) {
   const toy = baueGiraffe(o);
   const TX = -2.95, TZ = -0.4;
   const toyHome = {
-    position: new THREE.Vector3(TX, bettHoehe(TX, TZ) + 0.22, TZ),
+    position: new THREE.Vector3(TX, bettHoehe(TX, TZ) + 0.36, TZ),
     // auf der Seite: Kopf nach hinten, Beine nach rechts, Flanke leicht zum Betrachter gekippt
     quaternion: new THREE.Quaternion().setFromEuler(new THREE.Euler(0.2, 1.75, 0.08, 'XYZ')),
   };
@@ -61,7 +61,6 @@ export function createRoom({ THREE, scene, renderer, quality = 'hoch' } = {}) {
     bed: bett.bed,
     toy,
     toyHome,
-    photo: stube.foto,
     /** Uhrzeit 0..24 (auch 14.5); Werte außerhalb laufen im Kreis. */
     setDaylight(stunde) {
       const h = Number(stunde);

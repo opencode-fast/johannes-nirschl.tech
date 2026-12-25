@@ -1,4 +1,4 @@
-// Bedienoberfläche: Schilder, Karte, Foto, Meldungen, Herzen.
+// Bedienoberfläche: Schilder, Karte, Meldungen, Herzen.
 import { SYMBOLE, ZEICHEN, PFOTE_VOLL, HERZ } from './icons.js';
 
 export const KOMMANDOS = [
@@ -6,10 +6,8 @@ export const KOMMANDOS = [
   { name: 'platz', text: 'Platz', satz: 'macht Platz.' },
   { name: 'pfote', text: 'Pfote', satz: 'gibt die Pfote.' },
   { name: 'steh', text: 'Steh', satz: 'steht da und schaut.' },
-  { name: 'bauch', text: 'Bauch kraulen', satz: 'lässt sich den Bauch kraulen.' },
-  { name: 'tanz', text: 'Tanz', satz: 'tanzt.' },
-  { name: 'gibLaut', text: 'Gib Laut', satz: 'bellt: Wuff!' },
-  { name: 'leckerli', text: 'Leckerli', satz: 'bekommt ein Leckerli.' },
+  { name: 'bauch', text: 'Bauch kraulen', satz: 'lässt sich den Bauch kraulen.', breit: true },
+  { name: 'leckerli', text: 'Leckerli', satz: 'bekommt ein Leckerli.', breit: true },
   { name: 'giraffe', text: 'Hol die Giraffe', satz: 'holt die Giraffe.', breit: true },
   { name: 'schlaf', text: 'Ab ins Körbchen', satz: 'geht ins Körbchen.', breit: true },
 ];
@@ -28,7 +26,7 @@ export function createUI({ name, weihnachten, ruhig }) {
     b.className = k.breit ? 'schild schild-breit' : 'schild';
     b.dataset.tu = k.name;
     b.setAttribute('aria-pressed', 'false');
-    b.setAttribute('aria-keyshortcuts', String((i + 1) % 10));
+    b.setAttribute('aria-keyshortcuts', String(i + 1));
     b.innerHTML = `${SYMBOLE[k.name]}<span>${k.text}</span>`;
     leiste.append(b);
     knoepfe.set(k.name, b);
@@ -36,13 +34,11 @@ export function createUI({ name, weihnachten, ruhig }) {
 
   $('hinweis').insertAdjacentHTML('afterbegin', ZEICHEN.hand);
   $('spur').innerHTML = Array.from({ length: 9 }, () => `<i>${PFOTE_VOLL}</i>`).join('');
-  $('foto-zu').insertAdjacentHTML('afterbegin', ZEICHEN.zu);
 
   // Texte je nach Jahreszeit und Name
   $('gruss').textContent = weihnachten ? 'Frohe Weihnachten, liebe Oma!' : 'Schön, dass du da bist, liebe Oma!';
   $('widmung').textContent = `Damit du ${name || 'deinen Liebling'} immer bei dir hast, auch wenn du unterwegs bist.`;
   $('los').textContent = name ? `Zu ${name}` : 'Zum Hund';
-  $('foto-titel').textContent = name ? `${name} im Körbchen` : 'Dein Liebling im Körbchen';
   if (name) $('buehne').setAttribute('aria-label', `${name} als 3D-Modell in der Stube`);
 
   // Karte
@@ -62,26 +58,18 @@ export function createUI({ name, weihnachten, ruhig }) {
   let herzNr = 0;
   let herzZeit = 0;
 
-  // Foto
-  const dialog = $('foto');
-  dialog.addEventListener('click', (e) => {
-    if (e.target === dialog || e.target.closest('#foto-zu')) dialog.close();
-  });
-
-  const schalter = { ton: $('s-ton'), licht: $('s-licht'), deko: $('s-deko'), foto: $('s-foto') };
+  const schalter = { ton: $('s-ton'), licht: $('s-licht'), deko: $('s-deko') };
   const schalterSetzen = (el, zeichen, text, titel, an) => {
     el.innerHTML = `${ZEICHEN[zeichen]}<span>${text}</span>`;
     el.title = titel;
     if (an !== undefined) el.setAttribute('aria-pressed', String(an));
   };
-  schalterSetzen(schalter.foto, 'bild', 'Foto', 'Das echte Foto ansehen');
 
   return {
     knoepfe,
     schalter,
     satz,
     get offen() { return offen; },
-    get dialogOffen() { return dialog.open; },
 
     fortschritt(p) {
       const v = Math.min(Math.max(Number(p) || 0, 0), 1);
@@ -148,10 +136,6 @@ export function createUI({ name, weihnachten, ruhig }) {
             ],
         { duration: 1500, easing: 'cubic-bezier(.2,.6,.4,1)' },
       );
-    },
-
-    fotoZeigen() {
-      if (!dialog.open) dialog.showModal();
     },
 
     tonZeigen(an) { schalterSetzen(schalter.ton, an ? 'tonAn' : 'tonAus', 'Ton', an ? 'Ton ausschalten' : 'Ton einschalten', an); },

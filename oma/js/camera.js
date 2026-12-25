@@ -3,7 +3,7 @@ const GRAD = Math.PI / 180;
 const FOV = 32;
 const TAN = Math.tan((FOV / 2) * GRAD);
 // Rahmung je Haltung: Versatz des Ziels in der Höhe, Faktor für den Abstand
-const LAGE = { schlaf: [-0.7, 0.84], bauch: [-1.1, 1], platz: [-0.4, 1], tanz: [-0.4, 1.06], giraffe: [-0.2, 1.05] };
+const LAGE = { schlaf: [-0.7, 0.84], bauch: [-1.1, 1], platz: [-0.4, 1], giraffe: [-0.2, 1.05] };
 const NORMAL = [0, 1];
 
 export function createKamera({ THREE, OrbitControls, element, ruhig }) {

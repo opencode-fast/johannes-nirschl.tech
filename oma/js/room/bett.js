@@ -1,6 +1,7 @@
 // Hundebett: graues Pfotenkissen, darüber eine flauschige Felldecke (Schalenfell).
 // Eine einzige Höhenfunktion speist Netz UND groundHeight.
 import * as THREE from 'three';
+import { nahSchattenAn } from '../schatten.js';
 import { zufall, rauschen, glatt, klemme, leinwand, textur } from './util.js';
 
 const MX = 0, MZ = -0.9, RX = 4.1, RZ = 2.82;
@@ -267,6 +268,7 @@ export function baueBett({ hoch, aniso }) {
         diffuseColor.rgb *= (0.92 + 0.14 * haar) * mix(vec3(0.72, 0.68, 0.64), vec3(1.0), smoothstep(0.5, 1.02, vTal));`);
   };
   mat.customProgramCacheKey = () => 'felldecke';
+  nahSchattenAn(mat); nahSchattenAn(haut3d.material);
   const decke = new THREE.Mesh(g, mat);
   decke.receiveShadow = true;
   decke.name = 'felldecke';

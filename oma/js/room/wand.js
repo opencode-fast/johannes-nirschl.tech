@@ -1,6 +1,5 @@
-// Stubenwand, Fenster mit Winterlandschaft, Vorhang, Wandlampe, Foto, Vase und Zimmerpflanze.
+// Stubenwand, Fenster mit Winterlandschaft, Vorhang, Wandlampe, Vase und Zimmerpflanze.
 import * as THREE from 'three';
-import { SCHRANK } from './schrank.js';
 import { zufall, rauschen, leinwand, textur, kiste, verschmelze, drehkoerper, faerbe, setze, schlauch, fleckTextur, misch, glatt } from './util.js';
 
 const WZ = -8.4, OBEN = 13.4;
@@ -198,35 +197,6 @@ function baueLampe() {
   return { gruppe: g, schirm: schirm.material, schein: schein.material, ort: new THREE.Vector3(x, y + 0.2, WZ + 1.5) };
 }
 
-function baueFoto() {
-  const b = 1.95, h = 2.42, holz = 0x6f4726, gold = 0xc09a55;
-  const t = [];
-  for (const s of [-1, 1]) {
-    t.push(kiste(b + 0.44, 0.24, 0.17, 0.05, { y: s * (h / 2 + 0.1), farbe: holz, kante: 0x8d6036 }), kiste(0.24, h + 0.44, 0.17, 0.05, { x: s * (b / 2 + 0.1), farbe: holz, kante: 0x8d6036 }));
-    t.push(kiste(b + 0.02, 0.05, 0.2, 0.015, { y: s * (h / 2 - 0.01), farbe: gold }), kiste(0.05, h + 0.02, 0.2, 0.015, { x: s * (b / 2 - 0.01), farbe: gold }));
-  }
-  t.push(kiste(b, h, 0.06, 0, { z: -0.05, farbe: 0x3a2a1c }));
-  t.push(kiste(0.5, 2.1, 0.05, 0, { z: -0.38, y: -0.32, farbe: 0x3a2a1c }).applyMatrix4(new THREE.Matrix4().makeRotationX(0.22)));
-  const rahmen = verschmelze(t), bild = faerbe(new THREE.PlaneGeometry(b, h).translate(0, 0, 0.01), 0xffffff);
-  const n1 = rahmen.index.count, n2 = bild.index.count;
-  const g = verschmelze([rahmen, bild]);
-  g.addGroup(0, n1, 0); g.addGroup(n1, n2, 1);
-  // Bis das Foto da ist: ruhiger Karton. Gleiches Shaderprogramm, daher kein Ruckeln beim Tausch.
-  const [c, z] = leinwand(8, 8); z.fillStyle = '#b9a88e'; z.fillRect(0, 0, 8, 8);
-  const platz = textur(c);
-  const bm = new THREE.MeshStandardMaterial({ map: platz, roughness: 0.5, emissive: 0xffffff, emissiveMap: platz, emissiveIntensity: 0.16 });
-  new THREE.TextureLoader().load('img/foto.jpg', (f) => {
-    f.colorSpace = THREE.SRGBColorSpace; f.anisotropy = 4;
-    bm.map = f; bm.emissiveMap = f; platz.dispose();
-  }, undefined, () => console.warn('Zimmer: img/foto.jpg konnte nicht geladen werden, der Rahmen bleibt leer.'));
-  const m = new THREE.Mesh(g, [new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 }), bm]);
-  m.name = 'foto';
-  m.position.set(2.35, SCHRANK.oben + 0.01 + h / 2 + 0.19, -5.35);
-  m.rotation.set(-0.1, -0.1, 0, 'YXZ');
-  m.castShadow = true;
-  return m;
-}
-
 function baueVase() {
   const t = [], r = zufall(41), W = 0xf0ede4, B = 0x3f5f8f;
   t.push(drehkoerper([[0, 0, W], [0.3, 0, W], [0.34, 0.05, W], [0.36, 0.06, B], [0.4, 0.12, B], [0.55, 0.42, W], [0.58, 0.6, W], [0.56, 0.62, B], [0.52, 0.8, B], [0.5, 0.82, W], [0.3, 1.1, W], [0.28, 1.2, W], [0.36, 1.35, W], [0.3, 1.34, W], [0.2, 1.1, 0x333333]], 32));
@@ -271,7 +241,7 @@ function bauePflanze(bodenFleck) {
 export function baueStube({ hoch, aniso, bodenFleck }) {
   const gruppe = new THREE.Group();
   gruppe.name = 'stube';
-  const aussicht = baueAussicht(), lampe = baueLampe(), foto = baueFoto(), vase = baueVase(), pflanze = bauePflanze(bodenFleck);
-  gruppe.add(...baueWand(hoch, aniso), aussicht.mesh, baueRahmen(), baueVorhang(hoch), lampe.gruppe, foto, vase, pflanze);
-  return { gruppe, aussicht, lampe, foto, vase, pflanze, fenster: F, wandZ: WZ };
+  const aussicht = baueAussicht(), lampe = baueLampe(), vase = baueVase(), pflanze = bauePflanze(bodenFleck);
+  gruppe.add(...baueWand(hoch, aniso), aussicht.mesh, baueRahmen(), baueVorhang(hoch), lampe.gruppe, vase, pflanze);
+  return { gruppe, aussicht, lampe, vase, pflanze, fenster: F, wandZ: WZ };
 }

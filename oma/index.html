@@ -7,7 +7,6 @@
 <meta name="description" content="Frohe Weihnachten, liebe Oma!">
 <meta property="og:title" content="Omas Hund">
 <meta property="og:description" content="Frohe Weihnachten, liebe Oma!">
-<meta property="og:image" content="https://johannes-nirschl.tech/oma/img/foto.jpg">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#1d2a4a">
@@ -33,7 +32,6 @@
     <button type="button" class="nummer" id="s-ton" aria-pressed="true">Ton</button>
     <button type="button" class="nummer" id="s-licht" aria-pressed="false">Licht</button>
     <button type="button" class="nummer" id="s-deko" aria-pressed="true">Deko</button>
-    <button type="button" class="nummer" id="s-foto" aria-haspopup="dialog">Foto</button>
   </div>
   <p id="hinweis" hidden><span>Zum Streicheln über das Fell fahren</span></p>
   <div id="unten">
@@ -62,27 +60,17 @@
         <p id="stand"></p>
       </div>
       <button type="button" id="los" class="knopf" disabled>Zum Hund</button>
+      <p class="herkunft">Das 3D-Modell beruht auf <a href="https://sketchfab.com/3d-models/jack-russell-45f1bbf15b67488fba6bea6822d8a7c3" target="_blank" rel="noopener">„Jack Russell“ von FainoDS</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>), umgeformt und neu bemalt.</p>
       <div class="borte" aria-hidden="true"></div>
     </div>
   </div>
 </div>
 
-<dialog id="foto" aria-labelledby="foto-titel">
-  <div class="rahmen">
-    <img src="img/foto.jpg" width="1170" height="1480" alt="Ein weißer Hund mit schwarzem Kopf liegt zusammengerollt auf einer weißen Felldecke, neben ihm eine gelbe Plüschgiraffe.">
-    <div class="rahmen-fuss">
-      <p id="foto-titel"></p>
-      <button type="button" id="foto-zu" class="knopf"><span>Schließen</span></button>
-    </div>
-    <p class="herkunft">Das 3D-Modell beruht auf <a href="https://sketchfab.com/3d-models/jack-russell-45f1bbf15b67488fba6bea6822d8a7c3" target="_blank" rel="noopener">„Jack Russell“ von FainoDS</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>), umgeformt und neu bemalt.</p>
-  </div>
-</dialog>
-
 <div id="fehler" role="alertdialog" aria-labelledby="fehler-text" hidden>
-  <div class="rahmen">
-    <img src="img/foto.jpg" width="1170" height="1480" alt="Der Hund schläft zusammengerollt in seinem weißen Körbchen.">
+  <div class="zettel">
     <p id="fehler-text">Das bewegte Bild konnte nicht geladen werden. Vielleicht ist das Internet gerade langsam.</p>
     <button type="button" id="nochmal" class="knopf">Noch einmal versuchen</button>
+    <div class="borte" aria-hidden="true"></div>
   </div>
 </div>
 <p id="pause" role="status" hidden>Einen Moment, das Bild kommt gleich wieder.</p>

@@ -33,53 +33,6 @@ function hauch(ctx, ziel, t, z, { typ, f0, f1 = f0, q = 1, dauer, an, laut }) {
   src.stop(t + dauer + 0.02);
 }
 
-function wuff(ctx, ziel, t, z) {
-  const d = zwischen(z, 0.125, 0.175);
-  const h = zwischen(z, 0.93, 1.08);
-  const summe = ctx.createGain();
-  summe.gain.setValueAtTime(0.05, t);
-  summe.gain.exponentialRampToValueAtTime(1.7, t + 0.014);
-  summe.gain.setValueAtTime(1.7, t + d * 0.5);
-  summe.gain.exponentialRampToValueAtTime(0.05, t + d);
-  summe.gain.linearRampToValueAtTime(0, t + d + 0.015);
-  summe.connect(ziel);
-
-  // Kehle: Sägezahn und leicht verstimmter Puls
-  const kehle = ctx.createGain();
-  kehle.gain.value = 0.5;
-  [['sawtooth', 1, 0.7], ['square', 0.503, 0.3]].forEach(([typ, mal, laut]) => {
-    const o = ctx.createOscillator();
-    o.type = typ;
-    o.frequency.setValueAtTime(380 * h * mal, t);
-    o.frequency.exponentialRampToValueAtTime(620 * h * mal, t + d * 0.28);
-    o.frequency.exponentialRampToValueAtTime(300 * h * mal, t + d);
-    const g = ctx.createGain();
-    g.gain.value = laut;
-    o.connect(g).connect(kehle);
-    o.start(t);
-    o.stop(t + d + 0.02);
-  });
-  // Schnauze: Formanten, die sich öffnen und wieder schließen
-  [[720, 1050, 3, 1.1], [1500, 1900, 5, 0.75], [2700, 2900, 6, 0.28]].forEach(([a, b, q, laut]) => {
-    const f = ctx.createBiquadFilter();
-    f.type = 'bandpass';
-    f.Q.value = q;
-    f.frequency.setValueAtTime(a, t);
-    f.frequency.linearRampToValueAtTime(b, t + d * 0.35);
-    f.frequency.linearRampToValueAtTime(a * 0.8, t + d);
-    const g = ctx.createGain();
-    g.gain.value = laut;
-    kehle.connect(f).connect(g).connect(summe);
-  });
-  const tief = ctx.createBiquadFilter();
-  tief.type = 'lowpass';
-  tief.frequency.value = 520;
-  const tg = ctx.createGain();
-  tg.gain.value = 0.5;
-  kehle.connect(tief).connect(tg).connect(summe);
-  hauch(ctx, ziel, t, z, { typ: 'bandpass', f0: 1300, f1: 800, q: 0.8, dauer: d, an: 0.01, laut: 0.5 });
-}
-
 function schritt(ctx, ziel, t, z) {
   hauch(ctx, ziel, t, z, { typ: 'lowpass', f0: zwischen(z, 380, 560), dauer: 0.06, an: 0.005, laut: 0.26 });
   hauch(ctx, ziel, t + 0.006, z, { typ: 'highpass', f0: 3600, dauer: 0.022, an: 0.002, laut: 0.018 });
@@ -103,7 +56,7 @@ function atemzug(ctx, ziel, t, z) {
 }
 
 // Auch für die Prüfung mit OfflineAudioContext
-export const KLAENGE = { wuff, schritt, knabber, seufz, atemzug };
+export const KLAENGE = { schritt, knabber, seufz, atemzug };
 
 export function createSound() {
   let ctx = null;

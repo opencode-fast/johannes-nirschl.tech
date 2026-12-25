@@ -65,20 +65,15 @@ const platz = pose({
 
 const pfote = pose({ vr: bein(-.42, 1.95, 2.42, -1.02, .35, 0, -.2, -.3, -1), ch: [.16, -.04, .07], k: [.3, 0, .14], oh: [.12, 0, .12, 0], ru: [.62, -.12, 0, .55] }, sitz);
 
-const hochR = rumpf({ schulter: [4.72, .62], huefte: 2.12, bieg: [.06, .08, .1] });
-const hoch = pose({
-  ...hochR, h1: [.35, 0, 0], h2: [.25, 0, 0], k: [.5, 0, 0], ru: [.35, .12, 0, .5], oh: [.1, 0, .1, 0], ki: [.16, 0],
-  ...beide(bein(.36, 1.62, 1.72, 1.15, .7, 1, .25, -.2, -1), bein(.5, .16, hochR.hz + .28, -.25, 0, 0, .3, 0, 1)),
-}, steh);
-
 const verbeug = pose({                      // Vorderkörpertiefstellung: "Spiel mit mir!"
   ...rumpf({ schulter: [1.12, 1.5], huefte: 2.7, bieg: [0, -.05, -.05] }), h1: [-.4, 0, 0], h2: [-.2, 0, 0], k: [0, 0, 0], ru: [.5, .15, 0, .8], ki: [.18, 0],
   ...beide(bein(.55, .15, 3.1, -1.4, 0, 0, .3, -.2, -1), bein(.5, .16, -1.75, 0, 0, 0, .1, 0, 1)),
 }, steh);
 
 const seite = pose({                        // Zwischenschritt beim Rollen
-  bp: [-.1, .60, -1.35], br: [0, 0, 1.45], r1: [0, 0, 0], r2: [0, 0, 0], ch: [0, 0, .1], h1: [.55, 0, 0], h2: [.15, 0, 0], k: [-.3, 0, 0], blick: [.35, 0], ru: [.1, 0, 0, .3],
-  ...beide(bein(.44, 1.35, 2.1, .5, .5, 1, 0, -.2, -1), bein(.5, 1.25, -1.0, -.2, .2, 1, .2, 0, 1)),
+  bp: [-.225, .84, -1.126], br: [0, 0, 1.674], r1: [0, 0, 0], r2: [0, 0, 0], ch: [0, 0, .1], h1: [.55, 0, 0], h2: [.15, 0, 0], k: [-.3, 0, 0], blick: [.35, 0], ru: [.1, 0, 0, .3],
+  vl: bein(.44, 1.35, 2.1, .5, .5, 1, 0, -.2, -1), vr: spiegel(bein(.44, 1.35, 2.1, .5, .5, 1, 0, -.2, -1)),
+  hl: bein(.183, .936, -1.211, -.222, .331, 1, .409, .497, .934), hr: bein(-.414, 1.3, -1.476, -.492, .011, 1, -.074, .135, .618),
 }, steh);
 
 const bauch = pose({
@@ -87,21 +82,26 @@ const bauch = pose({
   ...beide(bein(.42, 1.75, 1.95, 1.35, 1.1, 1, .25, -.2, -1), bein(.80, 1.18, -1.85, -.15, .35, 1, .5, 0, 1)),
 }, steh);
 
-const schlaf = pose({                       // eingerollt wie auf dem Foto: Rücken hinten, Nase zurück zu den Pfoten
+const schlaf = pose({                       // eingerollt wie auf dem Foto: Rücken hinten, Nase zurück zu den Pfoten; Beine und Hals mit tools/clip-test.js entflochten
   bp: [-.75, .66, -.95], ...wirbel({ br: [-.45, -.08, 1.0], r1: [-.05, -.08, .95], r2: [.42, -.04, .88], ch: [.9, 0, .78], h1: [1.45, .95, .42], h2: [2.0, 1.08, .25], k: [2.55, .16, .22] }),
+  h1: [.905, -.417, -.982], h2: [.012, .195, -.449], k: [-.484, .915, -.458],
   blick: [0, 0], ru: [-.3, -.12, .5, 0], oh: [-.12, 0, -.12, 0], lid: [0], ki: [0, 0],
-  vl: bein(.34, 1.95, 1.95, .35, .1, 1, .1, -.3, -1), vr: bein(.04, 2.15, 1.8, .3, .1, 1, .1, -.3, -1),
-  hl: bein(.50, 1.75, -.95, -1.2, .1, 1, .3, .1, 1), hr: bein(-.02, 1.95, -1.0, -1.25, .1, 1, .1, .1, 1),
+  vl: bein(.42, 1.794, 1.896, .545, .201, 1, .134, -.604, -1.196), vr: bein(-.034, 2.178, 2.18, .364, 0, 1, -.11, -.258, -.721),
+  hl: bein(.788, 1.552, -1.271, -1.203, -.018, 1, .641, .119, .942), hr: bein(.302, 1.542, -1.569, -1.603, .35, 1, -.01, .551, 2.247),
 }, steh);
 
 const runter = pose({                       // Schnauze zum Boden (aufheben)
   ...rumpf({ schulter: [2.12, 1.45], huefte: 2.8, bieg: [.04, .06, .06] }), h1: [.95, 0, 0], h2: [.55, 0, 0], k: [-.55, 0, 0], blick: [0, 0], ru: [.1, .05, 0, .5], oh: [.15, 0, .15, 0],
 }, steh);
 
-export const POSE = { steh, sitz, platz, pfote, hoch, verbeug, seite, bauch, schlaf, runter };
+export const POSE = { steh, sitz, platz, pfote, verbeug, seite, bauch, schlaf, runter };
+// Umweg in der Mitte eines Übergangs (gilt in beide Richtungen): Beim Einrollen gehen die Vorderbeine außen um die Brust herum statt durch sie hindurch
+export const BOGEN = {
+  'platz schlaf': pose({ bp: [-.451, .787, -1.22], br: [-.202, -.184, .681], vl: bein(.818, 1.179, 2.91, -.412, -.092, .583, .215, -.526, -.979), vr: bein(.046, 1.34, 2.336, -.687, .113, .583, -.1, -1.389, .171) }, Float64Array.from(platz, (x, i) => (x + schlaf[i]) / 2)),
+};
 // erlaubte Übergänge mit Dauer in Sekunden
 export const WEGE = {
-  steh: { sitz: .85, platz: 1.15, hoch: .8, verbeug: .6, runter: .55 }, sitz: { steh: .7, platz: .95, pfote: .55 }, pfote: { sitz: .5 },
+  steh: { sitz: .85, platz: 1.15, verbeug: .6, runter: .55 }, sitz: { steh: .7, platz: .95, pfote: .55 }, pfote: { sitz: .5 },
   platz: { steh: .95, sitz: .9, seite: .75, schlaf: 1.5 }, seite: { platz: .8, bauch: .6 }, bauch: { seite: .6 }, schlaf: { platz: 1.3 },
-  hoch: { steh: .7 }, verbeug: { steh: .5 }, runter: { steh: .6 },
+  verbeug: { steh: .5 }, runter: { steh: .6 },
 };
